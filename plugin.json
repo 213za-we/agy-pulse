@@ -1,0 +1,12 @@
+{
+  "name": "agy-pulse",
+  "displayName": "AGY Pulse",
+  "version": "1.5.0",
+  "description": "Zero-injection local telemetry and usage analytics for Antigravity: live context usage, cache hit rate, decode speed, model request counts, tool-call analytics, 6-month heatmap, and official agy CLI quota hook.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open AGY Pulse dashboard",
+    "Show current session context, cache hit rate, and tool calls",
+    "Inspect model request counts and 6-month token heatmap"
+  ]
+}

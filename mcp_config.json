@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "pulse": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "${PLUGIN_ROOT}/server.mjs"
+      ],
+      "env": {
+        "AGY_PULSE_PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

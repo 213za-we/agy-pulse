@@ -1,0 +1,31 @@
+{
+  "name": "agy-pulse",
+  "version": "1.5.0",
+  "description": "Zero-injection local telemetry, model usage analytics, tool-call breakdown, and official CLI quota dashboard for Google Antigravity (MCP App).",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/213za-we/agy-pulse.git"
+  },
+  "keywords": [
+    "antigravity",
+    "mcp",
+    "mcp-app",
+    "telemetry",
+    "analytics",
+    "quota",
+    "plugin"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-ui.mjs",
+    "sync:local": "node scripts/sync-local.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

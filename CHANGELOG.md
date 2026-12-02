@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to **AGY Pulse** are documented in this file.
+
+## [1.5.0] - 2026-12-02
+
+### Added
+- Real disk export for Markdown (`.md`) and CSV (`.csv`) reports directly from the MCP server, bypassing iframe sandbox download restrictions.
+- Timestamped report filenames (`agy-pulse-<window>-YYYYMMDD-HHmmss.<ext>`) so repeated exports never overwrite earlier files.
+- UTF-8 BOM prefix on exported `.csv` files for clean Chinese rendering in Excel on Windows.
+- Editable export directory popover next to the `MD` / `CSV` buttons with custom path input, quick presets (Downloads / Desktop / Documents / Plugin Folder), path validation, and persistent preference storage (`prefs.json`).
+- Silent local telemetry auto-refresh when switching between local tabs (`Analytics & Models`, `Live Session`, `Tool Calls`) or returning focus to the panel (2-second throttle, no flicker, and explicitly skips CLI quota pre-warming).
+
+## [1.4.0] - 2026-12-02
+
+### Added
+- Full bilingual (`EN` / `简体中文`) localization for official CLI quota pools, reset countdowns, and status badges.
+- Memory + disk caching (`quota-cache.json`, 3-minute soft TTL) with event-driven background pre-warming for instant tab switching.
+- Non-destructive quota refresh that keeps existing cards visible while syncing.
+
+### Fixed
+- Topbar button vertical and horizontal text alignment across `EN / 中` and segmented window controls.
+
+## [1.3.1] - 2026-12-02
+
+### Fixed
+- Eliminated full-page flicker when filtering sessions by clicking a model card (surgical in-place DOM update).
+- Prevented hover zoom on heatmap cells from spawning vertical scrollbars and removed harsh black hover outlines.
+- Added dynamic activity charts adapted to `Today`, `7D`, `30D`, and `All` windows.
+- Cleaned up `workspace_uris` parsing so trailing quotes/brackets no longer appear in workspace labels.
+
+## [1.0.0] - 2026-12-02
+
+### Added
+- Initial zero-injection Antigravity MCP App plugin (`SEP-1865`) featuring Analytics & Models, Live Session telemetry, Tool Calls analytics, 6-month token heatmap, and official `agy -p /usage` CLI quota integration.
