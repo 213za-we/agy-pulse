@@ -2,6 +2,11 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.5.1] - 2026-12-02
+
+### Fixed
+- Switched official `agy -p /usage` CLI quota fetching to strictly on-demand (removed background pre-warming during plugin initialization and dashboard open), eliminating occasional brief console window flashes on Windows when opening non-quota tabs.
+
 ## [1.5.0] - 2026-12-02
 
 ### Added

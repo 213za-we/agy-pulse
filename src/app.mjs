@@ -173,7 +173,7 @@ const I18N = {
     quotaRawHint: 'Executed official agy -p /usage. Inspect raw output below.',
     quotaPathLabel: 'CLI:',
     quotaCheckedLabel: 'Synced:',
-    quotaCacheNote: 'Background pre-warm enabled (3 min cache · CLI cold start ~5s)',
+    quotaCacheNote: 'On-demand sync with 3 min cache · only queries CLI on this tab (~5s cold start)',
     quotaRawTitle: 'Raw CLI Output',
     quotaFullReady: 'Full / Ready',
     quotaResetSoon: 'Resetting soon',
@@ -358,7 +358,7 @@ const I18N = {
     quotaRawHint: '已执行官方 agy -p /usage，可在下方查看原始输出。',
     quotaPathLabel: 'CLI：',
     quotaCheckedLabel: '同步时间：',
-    quotaCacheNote: '已开启后台预热与 3 分钟缓存（单次冷查询约 5 秒）',
+    quotaCacheNote: '按需查询 + 3 分钟缓存（仅在打开本页或手动刷新时调用 CLI，单次冷查询约 5 秒）',
     quotaRawTitle: '官方 CLI 原始输出',
     quotaFullReady: '满额就绪',
     quotaResetSoon: '即将重置',
@@ -795,7 +795,7 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.5.0' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.5.1' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;
@@ -2113,7 +2113,7 @@ document.addEventListener('click', (e) => {
       renderView('tab');
       if (nextTab === 'quota') {
         const ageMs = state.quota?.checkedAt ? Date.now() - Date.parse(state.quota.checkedAt) : Infinity;
-        if (!state.quota || Number.isNaN(ageMs) || ageMs > 120_000) {
+        if (!state.quota || Number.isNaN(ageMs) || ageMs >= 180_000) {
           checkCliQuota(!state.quota);
         }
       } else {

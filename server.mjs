@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://agy-pulse/dashboard.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const SERVER_NAME = 'agy-pulse';
-const SERVER_VERSION = '1.5.0';
+const SERVER_VERSION = '1.5.1';
 const PLUGIN_DATA_DIR = process.env.AGY_PULSE_PLUGIN_DATA || '';
 const QUOTA_STALE_MS = 180_000; // 3 minutes soft TTL
 
@@ -70,13 +70,6 @@ function fetchQuotaDeduped(force = false) {
       });
   }
   return quotaInFlight;
-}
-
-function prewarmQuotaInBackground() {
-  const cached = loadQuotaCache();
-  if (!cached || !isQuotaFresh(cached)) {
-    void fetchQuotaDeduped(false).catch(() => {});
-  }
 }
 
 function getDefaultExportDir() {
@@ -368,7 +361,6 @@ async function handleRequest(msg) {
     if (method === 'initialize') {
       const reqVer = String(params.protocolVersion || '');
       const protocolVersion = SUPPORTED_VERSIONS.has(reqVer) ? reqVer : '2025-03-26';
-      prewarmQuotaInBackground();
       writeMessage({
         jsonrpc: '2.0',
         id,
@@ -463,9 +455,6 @@ async function handleRequest(msg) {
         data.prefs = loadPrefs();
         const cachedQuota = loadQuotaCache();
         if (cachedQuota) data.quota = { ...cachedQuota, fromCache: true };
-        if (args.skipQuotaPrewarm !== true) {
-          prewarmQuotaInBackground();
-        }
         writeMessage({
           jsonrpc: '2.0',
           id,

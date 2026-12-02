@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.5.0-2563eb" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.5.1-2563eb" />
   <img alt="Zero Injection" src="https://img.shields.io/badge/architecture-zero--injection%20MCP%20App-10b981" />
   <img alt="Node.js" src="https://img.shields.io/badge/node-%3E%3D22.5-339933" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-64748b" />
@@ -50,7 +50,7 @@
 
 ### 4. CLI Quota (Official `agy` Hook)
 - **Official Quota Sync**: Queries `agy -p /usage` (official Antigravity CLI) when installed, displaying Gemini and Claude/GPT Weekly & 5-Hour remaining pools with live reset countdowns.
-- **Fast & Quiet Caching**: Event-driven background pre-warming + 3-minute memory/disk cache (`quota-cache.json`) for instant tab opens — **no background polling timer** when idle. Clicking the Quota Refresh button forces a live CLI fetch without clearing existing cards.
+- **On-Demand & Quiet Caching**: 3-minute memory/disk cache (`quota-cache.json`) with strictly on-demand syncing — only queries `agy` when you open the **CLI Quota** tab with an expired cache or click Refresh. Zero background polling and zero console flashes when browsing other tabs.
 
 ### 5. Direct Disk Export & Bilingual UI
 - **Real `.md` & `.csv` Export**: Writes timestamped reports directly to disk (default: your system `Downloads` folder, with UTF-8 BOM on CSV so Excel displays Chinese cleanly).
