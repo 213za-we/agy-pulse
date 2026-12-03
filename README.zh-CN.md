@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.5.1-2563eb" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.6.0-2563eb" />
   <img alt="Zero Injection" src="https://img.shields.io/badge/architecture-zero--injection%20MCP%20App-10b981" />
   <img alt="Node.js" src="https://img.shields.io/badge/node-%3E%3D22.5-339933" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-64748b" />
@@ -49,8 +49,8 @@
 - **交互式环形图与排行**：支持按当前时间窗口或当前会话维度，统计各类工具的调用频次与占比。
 
 ### 4. 官方额度（CLI Quota）
-- **对接官方 CLI**：本机安装官方 `agy` CLI 后，自动通过 `agy -p /usage` 展示 Gemini 与 Claude/GPT 的每周及 5 小时剩余额度与重置倒计时。
-- **纯按需查询 + 3 分钟缓存**：使用内存与磁盘双层缓存（`quota-cache.json`），仅在你主动点进「官方额度」页且缓存超过 3 分钟、或手动点「刷新额度」时才调用 `agy` CLI；平时打开面板浏览其他页签完全不启动外部进程，无后台轮询、不闪黑框。
+- **对接官方 CLI**：本机安装官方 `agy` CLI 后，通过 `agy usage --json` 展示 Gemini 与 Claude/GPT 的每周及 5 小时剩余额度、包含模型列表与重置倒计时。
+- **三档可控开关（已禁用 / 仅手动 / 3分钟自动）**：默认采用**仅手动**模式，切进本页只秒开展示本地缓存（`quota-cache.json`），绝不自动拉起 `agy.exe`；切到**已禁用**后会在前后端彻底禁止启动外部 CLI（零子进程、Windows 彻底不闪黑框）。
 
 ### 5. 实盘报告导出与中英文切换
 - **真正落盘导出 `.md` / `.csv`**：由后端直接写入硬盘，默认保存至系统「下载」目录（`Downloads`），文件名附带本地时间戳避免覆盖，CSV 自动添加 UTF-8 BOM 防止 Windows Excel 中文乱码。
@@ -72,9 +72,6 @@
 
 ### 工具调用分析
 ![工具调用分析 — 工具功能分类环形图、单次请求平均工具数与高频工具调用排行](docs/screenshots/tools.png)
-
-### 官方额度监控
-![官方额度监控 — 通过官方 agy CLI 实时同步 Gemini 与 Claude/GPT 每周及 5 小时额度池](docs/screenshots/quota.png)
 
 ---
 
@@ -125,8 +122,8 @@ git clone https://github.com/213za-we/agy-pulse.git "$HOME/.gemini/config/plugin
 | `assets/logo.svg` | 插件图标 |
 
 用户偏好与额度缓存存放在独立的 `${PLUGIN_DATA}` 目录（`~/.gemini/antigravity/plugin_data/agy-pulse/`），不污染插件目录：
-- `prefs.json` — 语言偏好（`en` / `zh`）与自定义导出目录
-- `quota-cache.json` — 最近一次官方 `agy -p /usage` 查询缓存（3 分钟软有效期）
+- `prefs.json` — 语言偏好（`en` / `zh`）、自定义导出目录与额度查询模式（`disabled` / `manual` / `auto`）
+- `quota-cache.json` — 最近一次官方 `agy usage --json` 查询缓存（3 分钟软有效期）
 
 ---
 

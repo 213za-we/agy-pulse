@@ -2,6 +2,13 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.6.0] - 2026-12-03
+
+### Added
+- Persisted 3-mode CLI Quota query switch (**Disabled** / **Manual Only** / **Auto 3m**, stored in `prefs.json`), defaulting to **Manual Only** so opening the Quota tab never launches `agy.exe` automatically.
+- Choosing **Disabled** blocks all `agy.exe` process launches on both frontend and backend (zero external subprocesses, zero Windows console flashes).
+- Upgraded official quota sync from `agy -p /usage` to `agy usage --json`, displaying exact fractional percentages and model group descriptions.
+
 ## [1.5.1] - 2026-12-02
 
 ### Fixed

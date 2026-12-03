@@ -153,11 +153,11 @@ const I18N = {
     toolFreqTitle: 'Tool Call Frequency',
     hoverBarHint: 'Hover any bar for details',
     // Quota tab
-    quotaChecking: 'Running official <code>agy -p /usage</code> to fetch live quota pools (takes ~4–8s on cold CLI start)...',
+    quotaChecking: 'Running official <code>agy usage --json</code> to fetch live quota pools (~5s on cold CLI start)...',
     quotaRefreshingBtn: 'Refreshing...',
     quotaReservedPill: 'Official CLI Bridge',
     quotaHeroTitle: 'Official Antigravity CLI Quota Bridge',
-    quotaHeroDesc: 'To remain <strong>100% zero-injection</strong> with zero credential scraping, AGY Pulse queries real 5-hour and weekly quota pools via the documented <code>agy -p /usage</code> CLI command with background caching.',
+    quotaHeroDesc: 'To remain <strong>100% zero-injection</strong> with zero credential scraping, AGY Pulse queries real 5-hour and weekly quota pools via the documented <code>agy usage --json</code> CLI command.',
     quotaBtnCheck: 'Check Official Quota',
     quotaBtnRecheck: 'Re-check Official CLI',
     quotaBtnRefresh: 'Refresh Quota',
@@ -165,15 +165,25 @@ const I18N = {
     quotaNotDetectedMsg: 'Official Antigravity CLI (agy) was not detected on this machine. Install and sign in to agy, then click Check Quota to fetch live quota pools without any client injection.',
     quotaGuideTitle: 'How to enable live quota polling:',
     quotaGuide1: 'Install the official Antigravity CLI (<code>agy</code>) and sign in once in your terminal;',
-    quotaGuide2: 'Return here and click <strong>Re-check Official CLI</strong> — AGY Pulse invokes <code>agy -p /usage</code> (no model call consumed) and renders each quota pool.',
+    quotaGuide2: 'Return here and click <strong>Re-check Official CLI</strong> — AGY Pulse invokes <code>agy usage --json</code> (no model call consumed) and renders each quota pool.',
     quotaGuideNote: 'All local telemetry tabs (Analytics & Models, Live Session, Tool Calls) work fully without the CLI.',
     quotaConnected: 'Official CLI Connected',
     quotaDetectedCheck: 'CLI Detected (Check Output)',
-    quotaLoadedMsg: (n, cached) => `Loaded ${n} live quota pool(s) from official agy CLI${cached ? ' (instant cache · auto-refreshing in background)' : ''}.`,
-    quotaRawHint: 'Executed official agy -p /usage. Inspect raw output below.',
+    quotaDisabledPill: 'CLI Query Disabled',
+    quotaDisabledTitle: 'CLI Quota Querying Is Disabled',
+    quotaDisabledDesc: 'AGY Pulse will not launch the external <code>agy</code> CLI process (zero background subprocesses, zero console flashes on Windows). Switch to <strong>Manual</strong> or <strong>Auto</strong> above whenever you want to check quota.',
+    quotaModeDisabled: 'Disabled',
+    quotaModeManual: 'Manual Only',
+    quotaModeAuto: 'Auto (3m)',
+    quotaModeNoteDisabled: 'CLI querying is turned off — agy.exe will never be spawned.',
+    quotaModeNoteManual: 'Manual mode: opening this tab shows cached data only and never spawns agy.exe automatically. Click Refresh Quota to sync.',
+    quotaModeNoteAuto: 'Auto mode: refreshes via agy usage --json when opening this tab if cache is older than 3 minutes (~5s cold start).',
+    toastQuotaMode: (m) => `CLI Quota mode: ${m}`,
+    quotaLoadedMsg: (n, cached) => `Loaded ${n} live quota pool(s) from official agy CLI${cached ? ' (cached snapshot)' : ''}.`,
+    quotaRawHint: 'Executed official agy usage --json. Inspect raw output below.',
     quotaPathLabel: 'CLI:',
     quotaCheckedLabel: 'Synced:',
-    quotaCacheNote: 'On-demand sync with 3 min cache · only queries CLI on this tab (~5s cold start)',
+    quotaCacheNote: 'Manual mode by default · zero automatic CLI spawns unless requested',
     quotaRawTitle: 'Raw CLI Output',
     quotaFullReady: 'Full / Ready',
     quotaResetSoon: 'Resetting soon',
@@ -342,7 +352,7 @@ const I18N = {
     quotaRefreshingBtn: '刷新中…',
     quotaReservedPill: '官方 CLI 额度通道',
     quotaHeroTitle: '官方 Antigravity CLI 额度查询通道',
-    quotaHeroDesc: '为保持 <strong>100% 零注入与零凭证风险</strong>，AGY Pulse 仅通过官方命令 <code>agy -p /usage</code> 查询 5 小时与每周真实剩余额度，并配合后台缓存实现秒开。',
+    quotaHeroDesc: '为保持 <strong>100% 零注入与零凭证风险</strong>，AGY Pulse 仅通过官方命令 <code>agy usage --json</code> 查询 5 小时与每周真实剩余额度。',
     quotaBtnCheck: '检测并刷新官方额度',
     quotaBtnRecheck: '重新检测官方 CLI',
     quotaBtnRefresh: '刷新额度',
@@ -350,15 +360,25 @@ const I18N = {
     quotaNotDetectedMsg: '本机尚未检测到官方 Antigravity CLI（agy）。安装并在终端登录 agy 后，点击下方按钮即可零注入获取真实剩余额度。',
     quotaGuideTitle: '启用方式：',
     quotaGuide1: '安装官方 Antigravity CLI（<code>agy</code>）并在终端运行一次完成登录；',
-    quotaGuide2: '回到此处点击 <strong>重新检测官方 CLI</strong>，插件会自动调用 <code>agy -p /usage</code>（不消耗模型调用）并可视化展示各模型池余量。',
+    quotaGuide2: '回到此处点击 <strong>重新检测官方 CLI</strong>，插件会自动调用 <code>agy usage --json</code>（不消耗模型调用）并可视化展示各模型池余量。',
     quotaGuideNote: '提示：即使不安装 agy CLI，「分析与模型」「当前会话」「工具调用」全部本地功能均可正常使用。',
     quotaConnected: '官方 CLI 已连接',
     quotaDetectedCheck: '已检测到 CLI（请查看输出）',
-    quotaLoadedMsg: (n, cached) => `已通过官方 agy CLI 获取 ${n} 项实时额度池${cached ? '（已命中本地缓存秒开，后台静默同步最新值）' : ''}。`,
-    quotaRawHint: '已执行官方 agy -p /usage，可在下方查看原始输出。',
+    quotaDisabledPill: '已禁止 CLI 查询',
+    quotaDisabledTitle: '已关闭官方额度 CLI 查询',
+    quotaDisabledDesc: '当前已彻底禁止插件启动外部 <code>agy</code> 进程（零外部子进程、Windows 彻底不闪黑框）。需要查看时，在上方切回<strong>仅手动</strong>或<strong>3分钟自动</strong>即可。',
+    quotaModeDisabled: '已禁用',
+    quotaModeManual: '仅手动',
+    quotaModeAuto: '3分钟自动',
+    quotaModeNoteDisabled: '已禁用模式：插件绝不启动 agy.exe，彻底避免任何命令窗闪现。',
+    quotaModeNoteManual: '仅手动模式：切进本页只显示缓存，绝不自动启动 agy.exe；仅在主动点击「刷新额度」时查询一次。',
+    quotaModeNoteAuto: '自动模式：切进本页时若缓存超过 3 分钟将自动调用 agy usage --json 更新（单次冷查询约 5 秒）。',
+    toastQuotaMode: (m) => `额度查询模式已切换为：${m}`,
+    quotaLoadedMsg: (n, cached) => `已通过官方 agy CLI 获取 ${n} 项实时额度池${cached ? '（本地缓存快照）' : ''}。`,
+    quotaRawHint: '已执行官方 agy usage --json，可在下方查看原始输出。',
     quotaPathLabel: 'CLI：',
     quotaCheckedLabel: '同步时间：',
-    quotaCacheNote: '按需查询 + 3 分钟缓存（仅在打开本页或手动刷新时调用 CLI，单次冷查询约 5 秒）',
+    quotaCacheNote: '默认仅手动刷新 · 切页绝不自动启动 agy.exe',
     quotaRawTitle: '官方 CLI 原始输出',
     quotaFullReady: '满额就绪',
     quotaResetSoon: '即将重置',
@@ -385,6 +405,7 @@ const state = {
   refreshing: false,
   error: null,
   lang: 'en',
+  quotaMode: 'manual',
   exportDir: '',
   defaultExportDir: '',
   exportPresets: [],
@@ -795,11 +816,14 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.5.1' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.6.0' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;
   if (prefs.lang === 'zh' || prefs.lang === 'en') state.lang = prefs.lang;
+  if (prefs.quotaMode === 'disabled' || prefs.quotaMode === 'manual' || prefs.quotaMode === 'auto') {
+    state.quotaMode = prefs.quotaMode;
+  }
   if (typeof prefs.exportDir === 'string' && prefs.exportDir) state.exportDir = prefs.exportDir;
   if (typeof prefs.defaultExportDir === 'string' && prefs.defaultExportDir) state.defaultExportDir = prefs.defaultExportDir;
   if (Array.isArray(prefs.exportPresets)) state.exportPresets = prefs.exportPresets;
@@ -942,7 +966,22 @@ async function refreshFromServer(nextConvId = state.selectedSessionId) {
   }
 }
 
+async function setQuotaMode(nextMode) {
+  if (nextMode !== 'disabled' && nextMode !== 'manual' && nextMode !== 'auto') return;
+  if (nextMode === state.quotaMode) return;
+  state.quotaMode = nextMode;
+  const dict = t();
+  const label = nextMode === 'disabled' ? dict.quotaModeDisabled : nextMode === 'auto' ? dict.quotaModeAuto : dict.quotaModeManual;
+  showToast(dict.toastQuotaMode(label));
+  if (state.activeTab === 'quota') renderView('soft');
+  try {
+    const res = await app.callServerTool({ name: 'pulse_set_prefs', arguments: { quotaMode: nextMode } });
+    if (res?.structuredContent) applyPrefsFromServer(res.structuredContent);
+  } catch { /* non-fatal */ }
+}
+
 async function checkCliQuota(force = true) {
+  if (state.quotaMode === 'disabled') return;
   if (state.quotaLoading) return;
   state.quotaLoading = true;
   syncIndicators(true);
@@ -1940,20 +1979,55 @@ function renderToolsTab() {
   `;
 }
 
+function renderQuotaModeSwitch() {
+  const dict = t();
+  return `
+    <div class="scope-pills" role="group" aria-label="CLI Quota mode">
+      <button type="button" class="pill-btn ${state.quotaMode === 'disabled' ? 'active' : ''}" data-quota-mode="disabled">${esc(dict.quotaModeDisabled)}</button>
+      <button type="button" class="pill-btn ${state.quotaMode === 'manual' ? 'active' : ''}" data-quota-mode="manual">${esc(dict.quotaModeManual)}</button>
+      <button type="button" class="pill-btn ${state.quotaMode === 'auto' ? 'active' : ''}" data-quota-mode="auto">${esc(dict.quotaModeAuto)}</button>
+    </div>
+  `;
+}
+
 function renderQuotaTab() {
   const dict = t();
   const q = state.quota;
+  const isDisabled = state.quotaMode === 'disabled';
+  const modeNote =
+    state.quotaMode === 'disabled'
+      ? dict.quotaModeNoteDisabled
+      : state.quotaMode === 'auto'
+        ? dict.quotaModeNoteAuto
+        : dict.quotaModeNoteManual;
 
   if (state.quotaLoading && !q) {
     return `<div class="card empty-note">${dict.quotaChecking}</div>`;
   }
 
+  if (isDisabled) {
+    return `
+      <div class="card quota-hero stagger" style="--d:0ms">
+        <div class="section-head" style="margin-bottom:8px;">
+          <span class="status-pill status-off">${esc(dict.quotaDisabledPill)}</span>
+          ${renderQuotaModeSwitch()}
+        </div>
+        <h3>${esc(dict.quotaDisabledTitle)}</h3>
+        <p class="muted">${dict.quotaDisabledDesc}</p>
+      </div>
+    `;
+  }
+
   if (!q) {
     return `
       <div class="card quota-hero stagger" style="--d:0ms">
-        <span class="status-pill status-idle">${esc(dict.quotaReservedPill)}</span>
+        <div class="section-head" style="margin-bottom:8px;">
+          <span class="status-pill status-idle">${esc(dict.quotaReservedPill)}</span>
+          ${renderQuotaModeSwitch()}
+        </div>
         <h3>${esc(dict.quotaHeroTitle)}</h3>
         <p class="muted">${dict.quotaHeroDesc}</p>
+        <div class="muted" style="margin-top:4px;">${esc(modeNote)}</div>
         <div class="actions-row">
           <button type="button" class="btn btn-primary" data-action="check-quota">${esc(dict.quotaBtnCheck)}</button>
         </div>
@@ -1964,7 +2038,10 @@ function renderQuotaTab() {
   if (!q.installed) {
     return `
       <div class="card quota-hero stagger" style="--d:0ms">
-        <span class="status-pill status-idle">${esc(dict.quotaNotDetected)}</span>
+        <div class="section-head" style="margin-bottom:8px;">
+          <span class="status-pill status-idle">${esc(dict.quotaNotDetected)}</span>
+          ${renderQuotaModeSwitch()}
+        </div>
         <h3>${esc(dict.quotaNotDetectedMsg)}</h3>
         <div class="guide-box">
           <div><strong>${esc(dict.quotaGuideTitle)}</strong></div>
@@ -1991,7 +2068,8 @@ function renderQuotaTab() {
             <strong class="pool-title">${esc(loc.title)}</strong>
             <span class="mono strong pool-pct ${cls}">${p.remainingPct}%</span>
           </div>
-          ${loc.resetNote ? `<div class="muted" style="margin-bottom:8px;">${esc(loc.resetNote)}</div>` : ''}
+          ${loc.resetNote ? `<div class="muted" style="margin-bottom:6px;">${esc(loc.resetNote)}</div>` : ''}
+          ${p.groupDescription ? `<div class="pool-desc">${esc(p.groupDescription)}</div>` : ''}
           <div class="hbar-track"><div class="hbar-fill fill-${cls}" style="width:${p.remainingPct}%"></div></div>
         </div>`;
     })
@@ -1999,7 +2077,7 @@ function renderQuotaTab() {
 
   const statusText =
     q.pools && q.pools.length > 0
-      ? dict.quotaLoadedMsg(q.pools.length, q.fromCache && state.quotaLoading)
+      ? dict.quotaLoadedMsg(q.pools.length, Boolean(q.fromCache))
       : dict.quotaRawHint;
 
   return `
@@ -2008,18 +2086,21 @@ function renderQuotaTab() {
         <div>
           <span class="status-pill ${q.ok ? 'status-ok' : 'status-warn'}">${esc(q.ok ? dict.quotaConnected : dict.quotaDetectedCheck)}</span>
           <div class="muted" style="margin-top:6px;">
-            ${esc(dict.quotaPathLabel)} <code>${esc(q.cliPath)}</code> · ${esc(dict.quotaCheckedLabel)} ${fmtDateTime(q.checkedAt)}
+            ${q.cliPath ? `${esc(dict.quotaPathLabel)} <code>${esc(q.cliPath)}</code> · ` : ''}${esc(dict.quotaCheckedLabel)} ${fmtDateTime(q.checkedAt)}
           </div>
         </div>
-        <button type="button" id="btn-quota-refresh" class="btn btn-primary ${state.quotaLoading ? 'spinning' : ''}" data-action="check-quota" ${state.quotaLoading ? 'disabled' : ''}>
-          <svg class="ico-spin" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-          </svg>
-          <span class="qbtn-lbl">${esc(state.quotaLoading ? dict.quotaRefreshingBtn : dict.quotaBtnRefresh)}</span>
-        </button>
+        <div class="quota-controls">
+          ${renderQuotaModeSwitch()}
+          <button type="button" id="btn-quota-refresh" class="btn btn-primary ${state.quotaLoading ? 'spinning' : ''}" data-action="check-quota" ${state.quotaLoading ? 'disabled' : ''}>
+            <svg class="ico-spin" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+            </svg>
+            <span class="qbtn-lbl">${esc(state.quotaLoading ? dict.quotaRefreshingBtn : dict.quotaBtnRefresh)}</span>
+          </button>
+        </div>
       </div>
       <p style="margin:6px 0 2px;">${esc(statusText)}</p>
-      <div class="muted">${esc(dict.quotaCacheNote)}</div>
+      <div class="muted">${esc(modeNote)}</div>
     </div>
     ${poolCards ? `<div class="pool-grid">${poolCards}</div>` : ''}
     ${q.rawOutput ? `<div class="card"><div class="section-head"><h3>${esc(dict.quotaRawTitle)}</h3></div><pre class="raw-pre">${esc(q.rawOutput)}</pre></div>` : ''}
@@ -2077,9 +2158,14 @@ document.addEventListener('click', (e) => {
     toggleExportPopover(false);
   }
   const target = e.target.closest(
-    '[data-tab], [data-window], [data-lang], [data-action], [data-jump-session], [data-tool-scope], [data-filter-model], [data-clear-model], [data-preset-dir]'
+    '[data-tab], [data-window], [data-lang], [data-action], [data-jump-session], [data-tool-scope], [data-filter-model], [data-clear-model], [data-preset-dir], [data-quota-mode]'
   );
   if (!target) return;
+
+  if (target.dataset.quotaMode) {
+    setQuotaMode(target.dataset.quotaMode);
+    return;
+  }
 
   if (target.dataset.presetDir !== undefined) {
     const inp = document.getElementById('export-dir-input');
@@ -2112,9 +2198,11 @@ document.addEventListener('click', (e) => {
       state.activeTab = nextTab;
       renderView('tab');
       if (nextTab === 'quota') {
-        const ageMs = state.quota?.checkedAt ? Date.now() - Date.parse(state.quota.checkedAt) : Infinity;
-        if (!state.quota || Number.isNaN(ageMs) || ageMs >= 180_000) {
-          checkCliQuota(!state.quota);
+        if (state.quotaMode === 'auto') {
+          const ageMs = state.quota?.checkedAt ? Date.now() - Date.parse(state.quota.checkedAt) : Infinity;
+          if (!state.quota || Number.isNaN(ageMs) || ageMs >= 180_000) {
+            checkCliQuota(!state.quota);
+          }
         }
       } else {
         silentRefreshLocal();

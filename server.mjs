@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://agy-pulse/dashboard.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const SERVER_NAME = 'agy-pulse';
-const SERVER_VERSION = '1.5.1';
+const SERVER_VERSION = '1.6.0';
 const PLUGIN_DATA_DIR = process.env.AGY_PULSE_PLUGIN_DATA || '';
 const QUOTA_STALE_MS = 180_000; // 3 minutes soft TTL
 
@@ -124,27 +124,32 @@ function getPrefsPath() {
   return path.join(PLUGIN_DATA_DIR, 'prefs.json');
 }
 
+const VALID_QUOTA_MODES = new Set(['disabled', 'manual', 'auto']);
+
 function loadPrefs() {
   const defaultExportDir = getDefaultExportDir();
   const exportPresets = getExportPresets();
   const p = getPrefsPath();
   let lang = 'en';
   let exportDir = defaultExportDir;
+  let quotaMode = 'manual';
   if (p && fs.existsSync(p)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
       if (parsed?.lang === 'zh') lang = 'zh';
+      if (VALID_QUOTA_MODES.has(parsed?.quotaMode)) quotaMode = parsed.quotaMode;
       if (typeof parsed?.exportDir === 'string' && parsed.exportDir.trim()) {
         exportDir = normalizeExportDir(parsed.exportDir);
       }
     } catch { /* fallback to defaults */ }
   }
-  return { lang, exportDir, defaultExportDir, exportPresets };
+  return { lang, exportDir, quotaMode, defaultExportDir, exportPresets };
 }
 
 function savePrefs(patch) {
   const cur = loadPrefs();
   const lang = patch?.lang === 'zh' ? 'zh' : patch?.lang === 'en' ? 'en' : cur.lang;
+  const quotaMode = VALID_QUOTA_MODES.has(patch?.quotaMode) ? patch.quotaMode : cur.quotaMode;
   let exportDir = cur.exportDir;
   if (patch && Object.prototype.hasOwnProperty.call(patch, 'exportDir')) {
     try {
@@ -159,7 +164,7 @@ function savePrefs(patch) {
       };
     }
   }
-  const persisted = { lang, exportDir };
+  const persisted = { lang, exportDir, quotaMode };
   const p = getPrefsPath();
   if (p) {
     try {
@@ -171,6 +176,7 @@ function savePrefs(patch) {
     ok: true,
     lang,
     exportDir,
+    quotaMode,
     defaultExportDir: cur.defaultExportDir,
     exportPresets: cur.exportPresets,
   };
@@ -294,7 +300,7 @@ const TOOLS = [
   {
     name: 'pulse_set_prefs',
     title: 'Save AGY Pulse Preferences',
-    description: 'App-only endpoint persisting UI language (en/zh) and export directory.',
+    description: 'App-only endpoint persisting UI language (en/zh), export directory, and CLI quota query mode (disabled/manual/auto).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -305,6 +311,11 @@ const TOOLS = [
         exportDir: {
           type: 'string',
           description: 'Target directory path for exported MD/CSV files (empty resets to Downloads)',
+        },
+        quotaMode: {
+          type: 'string',
+          enum: ['disabled', 'manual', 'auto'],
+          description: 'CLI quota querying policy: disabled (never run agy), manual (only on Refresh click), auto (3-min cache refresh on tab open)',
         },
       },
       additionalProperties: false,
@@ -472,7 +483,7 @@ async function handleRequest(msg) {
           jsonrpc: '2.0',
           id,
           result: {
-            content: [{ type: 'text', text: saved.ok ? `Saved preferences: lang=${saved.lang}, exportDir=${saved.exportDir}` : `Failed to save preferences: ${saved.error}` }],
+            content: [{ type: 'text', text: saved.ok ? `Saved preferences: lang=${saved.lang}, quotaMode=${saved.quotaMode}, exportDir=${saved.exportDir}` : `Failed to save preferences: ${saved.error}` }],
             structuredContent: saved,
           },
         });
@@ -480,6 +491,31 @@ async function handleRequest(msg) {
       }
 
       if (toolName === 'pulse_check_cli_quota') {
+        const prefs = loadPrefs();
+        if (prefs.quotaMode === 'disabled') {
+          const cached = loadQuotaCache();
+          const blocked = {
+            ok: false,
+            disabled: true,
+            installed: cached?.installed ?? true,
+            cliPath: cached?.cliPath || null,
+            checkedAt: cached?.checkedAt || null,
+            message: 'CLI quota querying is disabled in preferences.',
+            hintCommand: 'agy usage --json',
+            pools: cached?.pools || [],
+            rawOutput: cached?.rawOutput || '',
+            fromCache: true,
+          };
+          writeMessage({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [{ type: 'text', text: blocked.message }],
+              structuredContent: blocked,
+            },
+          });
+          return;
+        }
         const quota = await fetchQuotaDeduped(args.force === true);
         writeMessage({
           jsonrpc: '2.0',

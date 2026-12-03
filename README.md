@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.5.1-2563eb" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.6.0-2563eb" />
   <img alt="Zero Injection" src="https://img.shields.io/badge/architecture-zero--injection%20MCP%20App-10b981" />
   <img alt="Node.js" src="https://img.shields.io/badge/node-%3E%3D22.5-339933" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-64748b" />
@@ -49,8 +49,8 @@
 - **Interactive Donut & Bar Breakdown**: Visualize tool-call distribution across either the selected time window or the active session.
 
 ### 4. CLI Quota (Official `agy` Hook)
-- **Official Quota Sync**: Queries `agy -p /usage` (official Antigravity CLI) when installed, displaying Gemini and Claude/GPT Weekly & 5-Hour remaining pools with live reset countdowns.
-- **On-Demand & Quiet Caching**: 3-minute memory/disk cache (`quota-cache.json`) with strictly on-demand syncing — only queries `agy` when you open the **CLI Quota** tab with an expired cache or click Refresh. Zero background polling and zero console flashes when browsing other tabs.
+- **Official Quota Sync**: Queries `agy usage --json` (official Antigravity CLI) when installed, displaying Gemini and Claude/GPT Weekly & 5-Hour remaining pools, model group lists, and live reset countdowns.
+- **3-Mode Query Control (`Disabled` / `Manual Only` / `Auto 3m`)**: Defaults to **Manual Only** so switching to the Quota tab only reads local cache (`quota-cache.json`) and never launches `agy.exe` automatically. Set to **Disabled** to completely prevent external CLI execution (zero subprocesses, zero Windows console flashes).
 
 ### 5. Direct Disk Export & Bilingual UI
 - **Real `.md` & `.csv` Export**: Writes timestamped reports directly to disk (default: your system `Downloads` folder, with UTF-8 BOM on CSV so Excel displays Chinese cleanly).
@@ -72,9 +72,6 @@
 
 ### Tool Calls
 ![Tool Calls — Tool category donut chart, call density metrics, and top-used tool ranking](docs/screenshots/tools.png)
-
-### Official CLI Quota
-![Official Quota — Real-time Gemini and Claude/GPT quota pools fetched via the official agy CLI](docs/screenshots/quota.png)
 
 ---
 
@@ -125,8 +122,8 @@ Only 6 files are required at runtime:
 | `assets/logo.svg` | Plugin icon |
 
 User preferences and quota cache are stored outside the plugin code directory in Antigravity's `${PLUGIN_DATA}` folder (`~/.gemini/antigravity/plugin_data/agy-pulse/`):
-- `prefs.json` — saved UI language (`en` / `zh`) and custom export directory
-- `quota-cache.json` — last official `agy -p /usage` snapshot (3-minute soft TTL)
+- `prefs.json` — saved UI language (`en` / `zh`), custom export directory, and CLI quota mode (`disabled` / `manual` / `auto`)
+- `quota-cache.json` — last official `agy usage --json` snapshot (3-minute soft TTL)
 
 ---
 

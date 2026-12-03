@@ -894,6 +894,56 @@ function parseAgyUsageText(rawText) {
   return { clean, pools };
 }
 
+function parseAgyUsageJson(rawText) {
+  const clean = stripAnsi(rawText).trim();
+  const start = clean.indexOf('{');
+  const end = clean.lastIndexOf('}');
+  if (start === -1 || end <= start) return null;
+  let obj;
+  try {
+    obj = JSON.parse(clean.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  const groups = obj?.command?.data?.groups;
+  if (!Array.isArray(groups) || groups.length === 0) return null;
+
+  const pools = [];
+  for (const g of groups) {
+    const group = String(g?.name || '').trim() || 'Quota';
+    const groupDesc = String(g?.description || '').trim();
+    const buckets = Array.isArray(g?.buckets) ? g.buckets : [];
+    for (const b of buckets) {
+      const frac = Number(b?.remaining_fraction);
+      if (Number.isNaN(frac)) continue;
+      const rawPct = Math.min(100, Math.max(0, frac * 100));
+      const pct = rawPct >= 99.95 ? 100 : Number(rawPct.toFixed(1));
+      const limitName = String(b?.name || '').replace(/\s+Remaining$/i, '').trim();
+      const resetIso = b?.reset_time || null;
+      const resetMs = resetIso ? Date.parse(resetIso) : NaN;
+      const hasReset = !Number.isNaN(resetMs) && resetMs > 86_400_000;
+      const countdown = hasReset ? formatResetCountdown(resetIso) : null;
+      const resetNote = countdown || (pct >= 100 ? 'Full / Ready' : '');
+      const label = resetNote ? `${group} · ${limitName} (${resetNote})` : `${group} · ${limitName}`;
+      pools.push({
+        group,
+        groupDescription: groupDesc,
+        limitName,
+        label,
+        remainingPct: pct,
+        resetAt: hasReset ? resetIso : null,
+        isFull: !hasReset && pct >= 100,
+        resetNote,
+        rawLine: `${group}\t${b?.name || limitName}\t${pct}%\t${resetIso || ''}`,
+      });
+    }
+  }
+  const responseText = typeof obj?.response === 'string' && obj.response.trim()
+    ? stripAnsi(obj.response).replace(/\r\n/g, '\n').trim()
+    : pools.map((p) => p.rawLine).join('\n');
+  return { clean: responseText, pools };
+}
+
 export function queryOfficialCliQuota() {
   return new Promise((resolve) => {
     const cliPath = findOfficialAgyCli();
@@ -903,8 +953,8 @@ export function queryOfficialCliQuota() {
         installed: false,
         cliPath: null,
         checkedAt: new Date().toISOString(),
-        message: 'Official Antigravity CLI (agy) was not detected on this machine. Install and sign in to agy, then click Check Quota to fetch live quota pools without any client injection.',
-        hintCommand: 'agy -p /usage',
+        message: 'Official Antigravity CLI (agy) was not detected on this machine. Install and sign in to agy, then click Refresh Quota to fetch live quota pools without any client injection.',
+        hintCommand: 'agy usage --json',
         pools: [],
         rawOutput: '',
       });
@@ -913,19 +963,19 @@ export function queryOfficialCliQuota() {
 
     const isCmd = /\.(cmd|bat)$/i.test(cliPath);
     const cmd = isCmd ? 'cmd.exe' : cliPath;
-    const args = isCmd ? ['/d', '/c', cliPath, '-p', '/usage'] : ['-p', '/usage'];
+    const args = isCmd ? ['/d', '/c', cliPath, 'usage', '--json'] : ['usage', '--json'];
 
-    execFile(cmd, args, { timeout: 15_000, maxBuffer: 512 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout: 20_000, maxBuffer: 512 * 1024, windowsHide: true }, (err, stdout, stderr) => {
       const combined = `${stdout || ''}\n${stderr || ''}`.trim();
-      const parsed = parseAgyUsageText(combined);
+      const parsed = parseAgyUsageJson(stdout || combined) || parseAgyUsageText(combined);
       if (err && !parsed.clean) {
         resolve({
           ok: false,
           installed: true,
           cliPath,
           checkedAt: new Date().toISOString(),
-          message: `Failed to execute official agy -p /usage: ${err.message}`,
-          hintCommand: 'agy -p /usage',
+          message: `Failed to execute official agy usage --json: ${err.message}`,
+          hintCommand: 'agy usage --json',
           pools: [],
           rawOutput: parsed.clean,
         });
@@ -938,8 +988,8 @@ export function queryOfficialCliQuota() {
         checkedAt: new Date().toISOString(),
         message: parsed.pools.length > 0
           ? `Parsed ${parsed.pools.length} quota pool(s) from official agy CLI.`
-          : 'Executed official agy -p /usage. Inspect raw output below (sign in via `agy` in terminal if prompted).',
-        hintCommand: 'agy -p /usage',
+          : 'Executed official agy usage --json. Inspect raw output below (sign in via `agy` in terminal if prompted).',
+        hintCommand: 'agy usage --json',
         pools: parsed.pools,
         rawOutput: parsed.clean.slice(0, 6000),
       });

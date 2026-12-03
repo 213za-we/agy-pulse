@@ -502,6 +502,9 @@ html, body {
 .status-idle { background: var(--c-surface-alt); color: var(--c-muted); border: 1px solid var(--c-border); }
 .status-ok { background: rgba(16, 185, 129, 0.14); color: var(--c-good); }
 .status-warn { background: rgba(245, 158, 11, 0.16); color: var(--c-warn); }
+.status-off { background: var(--c-surface-alt); color: var(--c-muted); border: 1px solid var(--c-border); }
+.quota-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pool-desc { font-size: 11px; color: var(--c-muted); margin-bottom: 6px; line-height: 1.35; }
 .guide-box {
   background: var(--c-surface-alt); border: 1px solid var(--c-border);
   border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 12px;
