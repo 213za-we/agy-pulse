@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://agy-pulse/dashboard.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const SERVER_NAME = 'agy-pulse';
-const SERVER_VERSION = '1.6.0';
+const SERVER_VERSION = '1.6.1';
 const PLUGIN_DATA_DIR = process.env.AGY_PULSE_PLUGIN_DATA || '';
 const QUOTA_STALE_MS = 180_000; // 3 minutes soft TTL
 

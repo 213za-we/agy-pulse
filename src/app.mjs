@@ -816,7 +816,7 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.6.0' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.6.1' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;
@@ -2068,26 +2068,20 @@ function renderQuotaTab() {
             <strong class="pool-title">${esc(loc.title)}</strong>
             <span class="mono strong pool-pct ${cls}">${p.remainingPct}%</span>
           </div>
-          ${loc.resetNote ? `<div class="muted" style="margin-bottom:6px;">${esc(loc.resetNote)}</div>` : ''}
-          ${p.groupDescription ? `<div class="pool-desc">${esc(p.groupDescription)}</div>` : ''}
+          ${loc.resetNote ? `<div class="muted" style="margin-bottom:8px;">${esc(loc.resetNote)}</div>` : ''}
           <div class="hbar-track"><div class="hbar-fill fill-${cls}" style="width:${p.remainingPct}%"></div></div>
         </div>`;
     })
     .join('');
 
-  const statusText =
-    q.pools && q.pools.length > 0
-      ? dict.quotaLoadedMsg(q.pools.length, Boolean(q.fromCache))
-      : dict.quotaRawHint;
+  const showRawFallback = (!q.pools || q.pools.length === 0) && q.rawOutput;
 
   return `
     <div class="card stagger" style="--d:0ms">
-      <div class="section-head">
+      <div class="section-head" style="margin-bottom:6px;">
         <div>
           <span class="status-pill ${q.ok ? 'status-ok' : 'status-warn'}">${esc(q.ok ? dict.quotaConnected : dict.quotaDetectedCheck)}</span>
-          <div class="muted" style="margin-top:6px;">
-            ${q.cliPath ? `${esc(dict.quotaPathLabel)} <code>${esc(q.cliPath)}</code> · ` : ''}${esc(dict.quotaCheckedLabel)} ${fmtDateTime(q.checkedAt)}
-          </div>
+          ${q.checkedAt ? `<span class="muted" style="margin-left:8px;">${esc(dict.quotaCheckedLabel)} ${fmtDateTime(q.checkedAt)}</span>` : ''}
         </div>
         <div class="quota-controls">
           ${renderQuotaModeSwitch()}
@@ -2099,11 +2093,10 @@ function renderQuotaTab() {
           </button>
         </div>
       </div>
-      <p style="margin:6px 0 2px;">${esc(statusText)}</p>
       <div class="muted">${esc(modeNote)}</div>
     </div>
     ${poolCards ? `<div class="pool-grid">${poolCards}</div>` : ''}
-    ${q.rawOutput ? `<div class="card"><div class="section-head"><h3>${esc(dict.quotaRawTitle)}</h3></div><pre class="raw-pre">${esc(q.rawOutput)}</pre></div>` : ''}
+    ${showRawFallback ? `<div class="card"><div class="section-head"><h3>${esc(dict.quotaRawTitle)}</h3></div><pre class="raw-pre">${esc(q.rawOutput)}</pre></div>` : ''}
   `;
 }
 

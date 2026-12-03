@@ -2,6 +2,11 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.6.1] - 2026-12-03
+
+### Changed
+- Streamlined the CLI Quota tab layout: removed verbose per-card model lists, redundant status prose, local CLI path clutter, and raw CLI output box (now shown only as a debug fallback when pools fail to parse).
+
 ## [1.6.0] - 2026-12-03
 
 ### Added

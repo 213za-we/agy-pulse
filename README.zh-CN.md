@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.6.0-2563eb" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.6.1-2563eb" />
   <img alt="Zero Injection" src="https://img.shields.io/badge/architecture-zero--injection%20MCP%20App-10b981" />
   <img alt="Node.js" src="https://img.shields.io/badge/node-%3E%3D22.5-339933" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-64748b" />

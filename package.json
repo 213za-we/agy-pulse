@@ -1,6 +1,6 @@
 {
   "name": "agy-pulse",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Zero-injection local telemetry, model usage analytics, tool-call breakdown, and official CLI quota dashboard for Google Antigravity (MCP App).",
   "type": "module",
   "license": "MIT",
