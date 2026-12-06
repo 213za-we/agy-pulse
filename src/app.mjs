@@ -816,7 +816,7 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.6.1' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.6.2' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;
@@ -2117,7 +2117,11 @@ function renderView(mode = 'tab') {
 
   let html = '';
   if (state.loading && !state.data) {
-    html = `<div class="card empty-note">${esc(t().loading)}</div>`;
+    html = `
+      <div class="card loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <div class="loading-title">${esc(t().loading)}</div>
+      </div>`;
   } else if (state.error && !state.data) {
     html = `<div class="card error-box">${esc(state.error)}</div>`;
   } else if (state.activeTab === 'analytics') {

@@ -2,6 +2,11 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.6.2] - 2026-12-06
+
+### Added
+- Instant pre-paint loading spinner and status message on panel startup (eliminating blank initial frames while telemetry hydrates).
+
 ## [1.6.1] - 2026-12-03
 
 ### Changed

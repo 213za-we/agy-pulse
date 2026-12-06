@@ -525,6 +525,18 @@ html, body {
 }
 code { font-family: var(--mono); font-size: 11.5px; padding: 1px 5px; border-radius: 4px; background: var(--c-surface-alt); }
 .empty-note { text-align: center; padding: 22px 12px; color: var(--c-muted); }
+.boot-loading,
+.loading-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; text-align: center; padding: 36px 16px; color: var(--c-muted);
+}
+.boot-loading { min-height: 180px; }
+.loading-spinner {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid var(--c-track); border-top-color: var(--c-accent);
+  animation: spin 720ms linear infinite;
+}
+.loading-title { font-size: 13px; font-weight: 500; color: var(--c-muted); }
 .error-box {
   background: rgba(239, 68, 68, 0.12); color: var(--c-danger);
   border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 9px 12px; margin-bottom: 10px;
@@ -683,7 +695,12 @@ const html = `<!doctype html>
 <style>${css}</style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+  <div class="boot-loading" aria-live="polite">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <div class="loading-title">Loading local Antigravity telemetry...</div>
+  </div>
+</div>
 <script>${jsBundle}</script>
 </body>
 </html>
