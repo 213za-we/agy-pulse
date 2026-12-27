@@ -11,15 +11,15 @@ import { DatabaseSync } from 'node:sqlite';
 const AG_DIR = process.env.AGY_PULSE_AG_DIR || path.join(os.homedir(), '.gemini', 'antigravity');
 
 const MODEL_PRICING = [
-  { match: /neon|pro|ultra/i, input: 1.25, cacheRead: 0.125, output: 10.0, contextWindow: 1_000_000 },
-  { match: /hydrogen|flash(?!.*lite)/i, input: 0.30, cacheRead: 0.03, output: 2.50, contextWindow: 1_000_000 },
-  { match: /carbon|lite/i, input: 0.10, cacheRead: 0.01, output: 0.40, contextWindow: 1_000_000 },
+  { match: /neon|pro|ultra/i, input: 1.25, cacheRead: 0.125, output: 10.0, contextWindow: 512_000 },
+  { match: /hydrogen|flash(?!.*lite)/i, input: 0.30, cacheRead: 0.03, output: 2.50, contextWindow: 512_000 },
+  { match: /carbon|lite/i, input: 0.10, cacheRead: 0.01, output: 0.40, contextWindow: 512_000 },
   { match: /claude.*opus/i, input: 15.0, cacheRead: 1.50, output: 75.0, contextWindow: 200_000 },
   { match: /claude.*sonnet/i, input: 3.0, cacheRead: 0.30, output: 15.0, contextWindow: 200_000 },
   { match: /gpt|o3|o4/i, input: 2.50, cacheRead: 0.25, output: 10.0, contextWindow: 200_000 },
 ];
 
-const DEFAULT_PRICING = { input: 1.25, cacheRead: 0.125, output: 10.0, contextWindow: 1_000_000 };
+const DEFAULT_PRICING = { input: 1.25, cacheRead: 0.125, output: 10.0, contextWindow: 512_000 };
 
 export function getModelSpec(modelName) {
   const m = String(modelName || '');

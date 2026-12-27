@@ -2,6 +2,11 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.6.3] - 2026-12-27
+
+### Changed
+- Updated Gemini model context window limit in `collector.mjs` from `1,000,000` (1M) to `512,000` (512K) to match Antigravity's effective session context capacity.
+
 ## [1.6.2] - 2026-12-06
 
 ### Added
