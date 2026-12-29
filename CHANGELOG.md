@@ -2,6 +2,19 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.7.0] - 2026-12-29
+
+### Added
+- **Live Model Catalog & Pricing Sync (`同步模型库` / `Sync Models`)**: Fetches up-to-date model lists and public per-million token pricing from OpenRouter and official Antigravity model docs, persists to `model-catalog.json`, and immediately recalculates dashboard costs.
+- **All Models Multi-Select Picker & Pricing Catalog Popover**: View all local models, multi-select models (via cards or checklist) to filter Recent Sessions in place without flicker, and inspect the complete reference pricing table.
+- **Interactive Animated Tool Category Donut**: Added radial sweep-in animation, hover expansion/glow, bidirectional legend sync, dynamic center readout, and click-to-filter on the Tool Call Frequency list.
+- **Bounded Scrollable Panels**: Added height caps with smooth internal scroll and sticky table headers to Model Requests, Recent Sessions, Step Telemetry, and Tool Call Frequency lists.
+
+### Fixed
+- **Model Pricing Accuracy**: Updated built-in 2026 model catalog (Gemini 4 Carbon/Argon/Neon/Helium/Hydrogen, Gemini 3.x/2.5, Claude 5.6/5.5/4.x, GPT-5.x/4.1/o3/o4-mini) and fixed the bug where `/carbon|lite/i` misclassified flagship Gemini 4 Carbon as Flash-Lite.
+- **Clean Effective Throughput**: Excluded user-idle/system-wait closing events (`USER_INPUT`, `SYSTEM_MESSAGE`, `CHECKPOINT`, `ERROR_MESSAGE`) when deriving step throughput so human reading/typing delays no longer distort speed metrics.
+- **Async Non-Blocking Incremental Scan**: Converted transcript scanning in `collector.mjs` to `fs.promises` with per-file `(mtimeMs, size)` incremental caching so unchanged transcripts are skipped on refresh.
+
 ## [1.6.3] - 2026-12-27
 
 ### Changed

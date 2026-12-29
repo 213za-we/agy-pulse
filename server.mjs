@@ -5,13 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { collectTelemetry, queryOfficialCliQuota, buildExportReport } from './collector.mjs';
+import { collectTelemetry, queryOfficialCliQuota, buildExportReport, syncModelCatalog } from './collector.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://agy-pulse/dashboard.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const SERVER_NAME = 'agy-pulse';
-const SERVER_VERSION = '1.6.3';
+const SERVER_VERSION = '1.7.0';
 const PLUGIN_DATA_DIR = process.env.AGY_PULSE_PLUGIN_DATA || '';
 const QUOTA_STALE_MS = 180_000; // 3 minutes soft TTL
 
@@ -326,6 +326,29 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'pulse_sync_models',
+    title: 'Sync Latest Model Catalog & Pricing',
+    description: 'App-only endpoint fetching the latest public model catalog and token rates from OpenRouter and Antigravity docs, persisting them locally, and returning refreshed telemetry.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        window: {
+          type: 'string',
+          enum: ['today', '7d', '30d', 'all'],
+        },
+        conversationId: {
+          type: 'string',
+        },
+      },
+      additionalProperties: false,
+    },
+    _meta: {
+      ui: {
+        visibility: ['app'],
+      },
+    },
+  },
 ];
 
 function fmtCompact(n) {
@@ -459,7 +482,7 @@ async function handleRequest(msg) {
       const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
 
       if (toolName === 'open_pulse_dashboard' || toolName === 'pulse_refresh') {
-        const data = collectTelemetry({
+        const data = await collectTelemetry({
           window: args.window || 'all',
           conversationId: args.conversationId || null,
         });
@@ -472,6 +495,37 @@ async function handleRequest(msg) {
           result: {
             content: [{ type: 'text', text: buildTextSummary(data) }],
             structuredContent: data,
+          },
+        });
+        return;
+      }
+
+      if (toolName === 'pulse_sync_models') {
+        const syncResult = await syncModelCatalog();
+        const data = await collectTelemetry({
+          window: args.window || 'all',
+          conversationId: args.conversationId || null,
+        });
+        data.prefs = loadPrefs();
+        const cachedQuota = loadQuotaCache();
+        if (cachedQuota) data.quota = { ...cachedQuota, fromCache: true };
+        writeMessage({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: syncResult.ok
+                  ? `Synced ${syncResult.syncedCount} model rates (${syncResult.syncedAt}).`
+                  : `Model catalog sync failed: ${syncResult.error}`,
+              },
+            ],
+            structuredContent: {
+              ok: syncResult.ok,
+              sync: syncResult,
+              telemetry: data,
+            },
           },
         });
         return;
@@ -554,7 +608,7 @@ async function handleRequest(msg) {
           });
           return;
         }
-        const data = collectTelemetry({ window: win });
+        const data = await collectTelemetry({ window: win });
         const reportText = buildExportReport(data, win, fmt);
         const filename = `agy-pulse-${win}-${formatLocalStamp()}.${ext}`;
         const savedPath = path.join(targetDir, filename);

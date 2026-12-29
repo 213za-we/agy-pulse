@@ -72,8 +72,32 @@ const I18N = {
     less: 'Less',
     more: 'More',
     modelReqTitle: 'Model Requests & Usage',
-    modelFilterHint: 'Click a card to filter sessions',
-    clearFilter: 'Clear filter',
+    modelFilterHint: 'Click cards to multi-select sessions',
+    clearFilter: 'Clear',
+    selectedModelsCount: (n) => `${n} selected`,
+    allModelsBtn: (n) => `All Models (${n})`,
+    allModelsBtnTip: 'View all local models, multi-select session filter, or inspect pricing catalog',
+    syncModelsBtn: 'Sync Models',
+    syncModelsSyncing: 'Syncing...',
+    syncModelsTip: (ts) => (ts ? `Sync latest models & public rates (Last synced: ${ts})` : 'Sync latest models & public API rates from OpenRouter & Antigravity docs'),
+    modelPopTabFilter: (n) => `Multi-Filter (${n})`,
+    modelPopTabCatalog: (n) => `Pricing Catalog (${n})`,
+    modelPopSearch: 'Search models or providers...',
+    modelPopSelectAll: 'Select All',
+    modelPopClearAll: 'Clear',
+    modelPopNoMatch: 'No matching models.',
+    modelPopInWindow: 'In window',
+    modelPopOtherWindow: '0 in window',
+    catalogStatusLive: (ts, n) => `Live synced ${ts} · ${n} models`,
+    catalogStatusBuiltin: (n) => `Built-in 2026 rates · ${n} models (click Sync for latest)`,
+    catalogColModel: 'Model',
+    catalogColRates: 'In / Cache / Out ($/1M)',
+    catalogColCtx: 'Ctx',
+    catalogBadgeLive: 'LIVE',
+    catalogBadgeBuiltin: 'BUILT-IN',
+    toastSyncOk: (n) => `Synced ${n} latest models & refreshed costs`,
+    toastSyncErr: (e) => `Model sync failed: ${e}`,
+    unitPriceTip: (p) => `Rate: $${p.input} / $${p.cacheRead} / $${p.output} per 1M`,
     reqsUnit: 'reqs',
     sessionsUnit: 'session(s)',
     toolCallsUnit: 'tool calls',
@@ -127,7 +151,7 @@ const I18N = {
     trendTitle: 'Context & Cache Trend (Latest 24 Steps)',
     trendHint: 'Hover bars for per-step telemetry',
     stepTitle: 'Step Telemetry (Latest 25)',
-    stepHint: 'Effective speed derived from step intervals',
+    stepHint: 'Internal step throughput (excludes user-idle turns)',
     colStep: 'Step',
     colTime: 'Time',
     colFreshIn: 'Fresh In',
@@ -150,6 +174,8 @@ const I18N = {
     callsShare: (c, p) => `${c} calls (${p}%)`,
     noToolCallsShort: 'No tool calls recorded',
     catSplitTitle: 'Category Breakdown',
+    catSplitHint: 'Hover or click slice to filter',
+    donutCallsLabel: 'CALLS',
     toolFreqTitle: 'Tool Call Frequency',
     hoverBarHint: 'Hover any bar for details',
     // Quota tab
@@ -267,8 +293,32 @@ const I18N = {
     less: '少',
     more: '多',
     modelReqTitle: '各模型请求次数与消耗',
-    modelFilterHint: '点击模型卡筛选下方会话',
-    clearFilter: '清除筛选',
+    modelFilterHint: '点击卡片可多选筛选下方会话',
+    clearFilter: '清除',
+    selectedModelsCount: (n) => `已选 ${n} 个模型`,
+    allModelsBtn: (n) => `全部模型 (${n})`,
+    allModelsBtnTip: '查看全部本地模型、多选筛选会话或查看公开参考单价表',
+    syncModelsBtn: '同步模型库',
+    syncModelsSyncing: '同步中…',
+    syncModelsTip: (ts) => (ts ? `从 OpenRouter 与官方模型文档同步最新模型与价格（上次同步：${ts}）` : '从 OpenRouter 与 Antigravity 官方文档同步最新模型及公开单价，并刷新页面费用'),
+    modelPopTabFilter: (n) => `模型多选 (${n})`,
+    modelPopTabCatalog: (n) => `参考单价表 (${n})`,
+    modelPopSearch: '搜索模型或厂商...',
+    modelPopSelectAll: '全选',
+    modelPopClearAll: '清空',
+    modelPopNoMatch: '没有匹配的模型。',
+    modelPopInWindow: '当前窗口',
+    modelPopOtherWindow: '本窗口 0 次',
+    catalogStatusLive: (ts, n) => `在线已同步 ${ts} · 共 ${n} 个模型`,
+    catalogStatusBuiltin: (n) => `内置 2026 参考单价 · 共 ${n} 个模型（可点击同步获取最新）`,
+    catalogColModel: '模型',
+    catalogColRates: '输入 / 缓存 / 输出 ($/1M)',
+    catalogColCtx: '上下文',
+    catalogBadgeLive: '在线',
+    catalogBadgeBuiltin: '内置',
+    toastSyncOk: (n) => `已同步 ${n} 个最新模型单价，并刷新页面估算`,
+    toastSyncErr: (e) => `同步模型库失败：${e}`,
+    unitPriceTip: (p) => `参考单价：输入 $${p.input} / 缓存 $${p.cacheRead} / 输出 $${p.output} (每百万)`,
     reqsUnit: '次请求',
     sessionsUnit: '个会话',
     toolCallsUnit: '次工具调用',
@@ -322,7 +372,7 @@ const I18N = {
     trendTitle: '近期步骤上下文与缓存命中趋势（近 24 步）',
     trendHint: '悬停柱条查看单步详情',
     stepTitle: '步骤明细（最近 25 步）',
-    stepHint: '速率按相邻步骤时间戳推算',
+    stepHint: '仅统计连续内部执行步（含首字与思考，已剔除等用户时间）',
     colStep: '步号',
     colTime: '时间',
     colFreshIn: '新增输入',
@@ -345,6 +395,8 @@ const I18N = {
     callsShare: (c, p) => `${c} 次调用（占比 ${p}%）`,
     noToolCallsShort: '暂无工具调用',
     catSplitTitle: '工具分类分布',
+    catSplitHint: '悬停预览 · 点击按分类筛选',
+    donutCallsLabel: '次调用',
     toolFreqTitle: '工具调用频次排行',
     hoverBarHint: '悬停进度条查看详情',
     // Quota tab
@@ -416,7 +468,12 @@ const state = {
   window: 'all',
   toolScope: 'window',
   selectedSessionId: null,
-  filterModel: null,
+  filterModels: new Set(),
+  modelPopoverOpen: false,
+  modelPopoverTab: 'filter',
+  modelPopoverQuery: '',
+  modelSyncing: false,
+  filterToolCategory: null,
   sessionQuery: '',
   hideSubagents: false,
   shellMounted: false,
@@ -725,7 +782,7 @@ function syncIndicators(animate = true) {
   }
 
   const shimmer = document.getElementById('top-shimmer');
-  if (shimmer) shimmer.classList.toggle('active', state.refreshing || state.loading || state.quotaLoading);
+  if (shimmer) shimmer.classList.toggle('active', state.refreshing || state.loading || state.quotaLoading || state.modelSyncing);
 
   const refBtn = document.getElementById('btn-refresh');
   if (refBtn) {
@@ -816,7 +873,7 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.6.3' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.7.0' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;
@@ -1395,20 +1452,198 @@ function renderActivityPanel() {
   return `<div class="section-head"><h3>${esc(dict.actAllTitle)}</h3><div class="head-pills">${pills.join('')}</div></div>${renderCompactHeatmap(data.heatmap)}`;
 }
 
+async function syncModelCatalogFromServer() {
+  if (state.modelSyncing) return;
+  const dict = t();
+  state.modelSyncing = true;
+  syncIndicators(true);
+  const btn = document.getElementById('btn-sync-models');
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    const lbl = btn.querySelector('.sync-btn-lbl');
+    if (lbl) lbl.textContent = dict.syncModelsSyncing;
+  }
+  const popBtn = document.getElementById('btn-pop-sync-models');
+  if (popBtn) {
+    popBtn.disabled = true;
+    popBtn.classList.add('spinning');
+  }
+
+  try {
+    const args = { window: state.window };
+    if (state.selectedSessionId) args.conversationId = state.selectedSessionId;
+    const res = await app.callServerTool({ name: 'pulse_sync_models', arguments: args });
+    const sc = res?.structuredContent;
+    if (sc?.telemetry?.windows) {
+      state.data = sc.telemetry;
+      applyPrefsFromServer(state.data.prefs);
+      if (state.data.quota) state.quota = state.data.quota;
+      state.selectedSessionId = state.data.activeSession?.id || state.selectedSessionId;
+      lastLocalSyncAt = Date.now();
+    }
+    if (sc?.ok) {
+      showToast(dict.toastSyncOk(sc.sync?.syncedCount || state.data?.modelCatalog?.totalModels || 0), 3400);
+    } else {
+      showToast(dict.toastSyncErr(sc?.sync?.error || 'Network error'), 4200);
+    }
+  } catch (err) {
+    showToast(dict.toastSyncErr(err?.message || String(err)), 4200);
+  } finally {
+    state.modelSyncing = false;
+    syncIndicators(true);
+    renderView('soft');
+    if (state.modelPopoverOpen) renderModelPopover();
+  }
+}
+
+function getAllLocalModels() {
+  const winModels = getWinData()?.models || [];
+  const allModels = state.data?.windows?.all?.models || [];
+  const winMap = new Map(winModels.map((m) => [m.model, m]));
+  const combined = [];
+  for (const m of winModels) {
+    combined.push({ ...m, inCurrentWindow: true });
+  }
+  for (const m of allModels) {
+    if (!winMap.has(m.model)) {
+      combined.push({ ...m, requests: 0, requestSharePct: 0, inCurrentWindow: false });
+    }
+  }
+  return combined;
+}
+
+function renderModelPopover() {
+  const pop = document.getElementById('model-popover');
+  const btn = document.getElementById('btn-all-models');
+  if (!pop) return;
+  if (btn) btn.classList.toggle('active', state.modelPopoverOpen);
+  pop.classList.toggle('open', state.modelPopoverOpen);
+  if (!state.modelPopoverOpen) return;
+
+  const dict = t();
+  const localModels = getAllLocalModels();
+  const catalog = state.data?.modelCatalog || { syncedAt: null, totalModels: 0, models: [] };
+  const q = state.modelPopoverQuery.trim().toLowerCase();
+
+  const tabHeader = `
+    <div class="mp-tabs">
+      <button type="button" class="mp-tab ${state.modelPopoverTab === 'filter' ? 'active' : ''}" data-model-pop-tab="filter">${esc(dict.modelPopTabFilter(localModels.length))}</button>
+      <button type="button" class="mp-tab ${state.modelPopoverTab === 'catalog' ? 'active' : ''}" data-model-pop-tab="catalog">${esc(dict.modelPopTabCatalog(catalog.totalModels || (catalog.models || []).length))}</button>
+    </div>
+  `;
+
+  let bodyHtml = '';
+  if (state.modelPopoverTab === 'filter') {
+    const filtered = localModels.filter((m) => !q || m.model.toLowerCase().includes(q));
+    const rows = filtered.length
+      ? filtered
+          .map((m) => {
+            const checked = state.filterModels.has(m.model);
+            const rateStr = m.unitPricing ? `$${m.unitPricing.input}/$${m.unitPricing.output}` : '';
+            return `
+              <label class="mp-check-row ${checked ? 'checked' : ''} ${m.inCurrentWindow ? '' : 'is-zero'}">
+                <input type="checkbox" data-toggle-model-chk="${esc(m.model)}" ${checked ? 'checked' : ''} />
+                <span class="mp-model-name mono">${esc(m.model)}</span>
+                <span class="mp-row-right mono">
+                  ${rateStr ? `<span class="mp-rate muted">${esc(rateStr)}</span>` : ''}
+                  <span class="mp-req-badge">${m.inCurrentWindow ? `${m.requests} ${esc(dict.colReqs)}` : esc(dict.modelPopOtherWindow)}</span>
+                </span>
+              </label>`;
+          })
+          .join('')
+      : `<div class="empty-note" style="padding:14px 8px;">${esc(dict.modelPopNoMatch)}</div>`;
+
+    bodyHtml = `
+      <div class="mp-toolbar">
+        <input type="search" id="model-pop-search" class="mp-search" value="${esc(state.modelPopoverQuery)}" placeholder="${esc(dict.modelPopSearch)}" autocomplete="off" />
+        <button type="button" class="mp-mini-btn" data-action="model-select-all">${esc(dict.modelPopSelectAll)}</button>
+        <button type="button" class="mp-mini-btn" data-action="model-clear-all">${esc(dict.modelPopClearAll)}</button>
+      </div>
+      <div class="mp-list">${rows}</div>
+    `;
+  } else {
+    const catModels = (catalog.models || []).filter((m) => {
+      if (!q) return true;
+      return `${m.id} ${m.label} ${m.provider}`.toLowerCase().includes(q);
+    });
+    const statusText = catalog.syncedAt
+      ? dict.catalogStatusLive(fmtDateTime(catalog.syncedAt), catModels.length)
+      : dict.catalogStatusBuiltin(catModels.length);
+
+    const catRows = catModels.length
+      ? catModels
+          .map(
+            (m) => `
+            <tr>
+              <td>
+                <div class="mp-cat-name">${esc(m.label || m.id)}</div>
+                <div class="mp-cat-id mono muted">${esc(m.id)}</div>
+              </td>
+              <td class="num mono">$${m.input} / $${m.cacheRead} / $${m.output}</td>
+              <td class="num mono muted">${fmtNum(m.contextWindow)}</td>
+              <td><span class="mp-src-badge ${m.source === 'live' ? 'src-live' : 'src-builtin'}">${esc(m.source === 'live' ? dict.catalogBadgeLive : dict.catalogBadgeBuiltin)}</span></td>
+            </tr>`
+          )
+          .join('')
+      : `<tr><td colspan="4" class="empty-note">${esc(dict.modelPopNoMatch)}</td></tr>`;
+
+    bodyHtml = `
+      <div class="mp-toolbar">
+        <input type="search" id="model-pop-search" class="mp-search" value="${esc(state.modelPopoverQuery)}" placeholder="${esc(dict.modelPopSearch)}" autocomplete="off" />
+        <button type="button" id="btn-pop-sync-models" class="mp-mini-btn mp-mini-primary ${state.modelSyncing ? 'spinning' : ''}" data-action="sync-models" ${state.modelSyncing ? 'disabled' : ''}>
+          ${esc(state.modelSyncing ? dict.syncModelsSyncing : dict.syncModelsBtn)}
+        </button>
+      </div>
+      <div class="mp-status muted">${esc(statusText)}</div>
+      <div class="mp-list mp-cat-table-wrap">
+        <table class="tbl mp-cat-tbl">
+          <thead>
+            <tr>
+              <th>${esc(dict.catalogColModel)}</th>
+              <th class="num">${esc(dict.catalogColRates)}</th>
+              <th class="num">${esc(dict.catalogColCtx)}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${catRows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  pop.innerHTML = `${tabHeader}${bodyHtml}`;
+}
+
+function toggleModelPopover(force) {
+  const next = typeof force === 'boolean' ? force : !state.modelPopoverOpen;
+  state.modelPopoverOpen = next;
+  if (!next) state.modelPopoverQuery = '';
+  renderModelPopover();
+}
+
 function buildModelFilterSlotHtml() {
   const dict = t();
-  if (state.filterModel) {
-    return `<button type="button" class="mini-clear-btn" data-clear-model="1">${esc(dict.clearFilter)}: ${esc(shortModel(state.filterModel))} ×</button>`;
+  const count = state.filterModels.size;
+  if (count > 0) {
+    const label = count === 1
+      ? `${dict.clearFilter}: ${shortModel([...state.filterModels][0])} ×`
+      : `${dict.selectedModelsCount(count)} ×`;
+    return `<button type="button" class="mini-clear-btn" data-clear-model="1">${esc(label)}</button>`;
   }
-  return `<span class="muted">${esc(dict.modelFilterHint)}</span>`;
+  return '';
 }
 
 function buildFilteredSessionRowsHtml() {
   const dict = t();
   const q = state.sessionQuery.trim().toLowerCase();
+  const hasModelFilter = state.filterModels.size > 0;
   const list = (state.data?.sessions || []).filter((sess) => {
     if (state.hideSubagents && sess.isSubagent) return false;
-    if (state.filterModel && !(sess.modelsUsed || [sess.latestModel]).includes(state.filterModel)) return false;
+    if (hasModelFilter) {
+      const used = sess.modelsUsed || [sess.latestModel];
+      if (!used.some((m) => state.filterModels.has(m))) return false;
+    }
     if (q) {
       const hay = `${sess.title} ${sess.workspace} ${sess.latestModel}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1416,12 +1651,18 @@ function buildFilteredSessionRowsHtml() {
     return true;
   });
 
+  const countEl = document.getElementById('sessions-count-pill');
+  if (countEl) {
+    const totalAll = (state.data?.sessions || []).length;
+    countEl.textContent = list.length !== totalAll ? `${list.length} / ${totalAll}` : `${totalAll}`;
+  }
+
   if (!list.length) {
     return `<tr><td colspan="8" class="empty-note">${esc(dict.noSessions)}</td></tr>`;
   }
 
   return list
-    .slice(0, 25)
+    .slice(0, 50)
     .map(
       (sess) => `
       <tr class="clickable-row" data-jump-session="${esc(sess.id)}">
@@ -1440,10 +1681,20 @@ function buildFilteredSessionRowsHtml() {
 
 function applyModelFilterInPlace() {
   document.querySelectorAll('.model-card[data-filter-model]').forEach((card) => {
-    card.classList.toggle('selected', card.dataset.filterModel === state.filterModel);
+    const isSel = state.filterModels.has(card.dataset.filterModel);
+    card.classList.toggle('selected', isSel);
   });
   const slot = document.getElementById('model-filter-slot');
   if (slot) slot.innerHTML = buildModelFilterSlotHtml();
+
+  if (state.modelPopoverOpen && state.modelPopoverTab === 'filter') {
+    document.querySelectorAll('#model-popover input[data-toggle-model-chk]').forEach((inp) => {
+      const isSel = state.filterModels.has(inp.dataset.toggleModelChk);
+      inp.checked = isSel;
+      const row = inp.closest('.mp-check-row');
+      if (row) row.classList.toggle('checked', isSel);
+    });
+  }
 
   const tbody = document.getElementById('sessions-tbody');
   if (tbody) {
@@ -1463,16 +1714,23 @@ function renderAnalyticsTab() {
 
   const winLabel = getWinLabel();
   const maxModelReq = Math.max(1, ...(win.models || []).map((m) => m.requests || 0));
+  const localModelsCount = getAllLocalModels().length;
+  const catalogSyncedAt = data.modelCatalog?.syncedAt ? fmtDateTime(data.modelCatalog.syncedAt) : null;
+
   const modelCards = (win.models || [])
     .map((m, idx) => {
       const barPct = ((m.requests / maxModelReq) * 100).toFixed(1);
-      const isSelected = state.filterModel === m.model;
-      const tip = `${m.model} · ${m.requests} ${dict.reqsUnit} (${m.requestSharePct}%) · ${dict.avgCtxShort} ${fmtNum(m.avgContextPerReq)} · ${dict.avgOutShort} ${fmtNum(m.avgOutputPerReq)} · ${m.toolCalls} ${dict.toolCallsUnit}`;
+      const isSelected = state.filterModels.has(m.model);
+      const ratePart = m.unitPricing ? ` · ${dict.unitPriceTip(m.unitPricing)}` : '';
+      const tip = `${m.model} · ${m.requests} ${dict.reqsUnit} (${m.requestSharePct}%) · ${dict.avgCtxShort} ${fmtNum(m.avgContextPerReq)} · ${dict.avgOutShort} ${fmtNum(m.avgOutputPerReq)} · ${m.toolCalls} ${dict.toolCallsUnit}${ratePart}`;
       return `
-        <div class="model-card clickable-card ${isSelected ? 'selected' : ''}" data-filter-model="${esc(m.model)}" data-tip="${esc(tip)}" style="--d:${idx * 35}ms">
+        <div class="model-card clickable-card ${isSelected ? 'selected' : ''}" data-filter-model="${esc(m.model)}" data-tip="${esc(tip)}" style="--d:${Math.min(idx * 30, 180)}ms">
           <div class="model-card-top">
-            <div>
-              <div class="model-title mono">${esc(m.model)}</div>
+            <div class="model-title-wrap">
+              <div class="model-title-row">
+                <span class="model-check-box" aria-hidden="true">✓</span>
+                <div class="model-title mono">${esc(m.model)}</div>
+              </div>
               <div class="muted">${m.sessions} ${esc(dict.sessionsUnit)} · ${m.toolCalls} ${esc(dict.toolCallsUnit)} · ${m.medianTps !== null ? m.medianTps + ' tok/s' : '—'}</div>
             </div>
             <div class="req-pill">
@@ -1540,12 +1798,30 @@ function renderAnalyticsTab() {
     </div>
 
     <div class="split-2col">
-      <div class="card stagger" style="--d:165ms">
+      <div class="card card-models-panel stagger" style="--d:165ms">
         <div class="section-head">
           <h3>${esc(dict.modelReqTitle)} (${esc(winLabel)})</h3>
-          <div id="model-filter-slot">${buildModelFilterSlotHtml()}</div>
+          <div class="model-head-actions">
+            <div id="model-filter-slot">${buildModelFilterSlotHtml()}</div>
+            <div class="model-picker-wrap" id="model-picker-wrap">
+              <button type="button" id="btn-all-models" class="btn btn-xs ${state.modelPopoverOpen ? 'active' : ''}" data-action="toggle-model-popover" data-tip="${esc(dict.allModelsBtnTip)}">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+                <span>${esc(dict.allModelsBtn(localModelsCount))}</span>
+              </button>
+              <div class="model-popover" id="model-popover" role="dialog" aria-label="Models and pricing"></div>
+            </div>
+            <button type="button" id="btn-sync-models" class="btn btn-xs ${state.modelSyncing ? 'spinning' : ''}" data-action="sync-models" data-tip="${esc(dict.syncModelsTip(catalogSyncedAt))}" ${state.modelSyncing ? 'disabled' : ''}>
+              <svg class="ico-spin" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+              </svg>
+              <span class="sync-btn-lbl">${esc(state.modelSyncing ? dict.syncModelsSyncing : dict.syncModelsBtn)}</span>
+            </button>
+          </div>
         </div>
-        <div class="model-list">
+        <div class="model-list scroll-bounded">
           ${modelCards || `<div class="empty-note">${esc(dict.noModelReqs)}</div>`}
         </div>
       </div>
@@ -1570,7 +1846,10 @@ function renderAnalyticsTab() {
 
     <div class="card stagger" style="--d:215ms">
       <div class="section-head">
-        <h3>${esc(dict.recentSessionsTitle)}</h3>
+        <div class="section-title-group">
+          <h3>${esc(dict.recentSessionsTitle)}</h3>
+          <span class="meta-pill mono" id="sessions-count-pill">${(data.sessions || []).length}</span>
+        </div>
         <div class="session-toolbar">
           <input type="search" id="session-search" class="search-input" value="${esc(state.sessionQuery)}" placeholder="${esc(dict.searchPlaceholder)}" />
           <label class="chk-label">
@@ -1579,7 +1858,7 @@ function renderAnalyticsTab() {
           </label>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap scroll-table-wrap sessions-table-wrap">
         <table class="tbl">
           <thead>
             <tr>
@@ -1812,7 +2091,7 @@ function renderSessionTab() {
         <h3>${esc(dict.stepTitle)}</h3>
         <span class="muted">${esc(dict.stepHint)}</span>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap scroll-table-wrap steps-table-wrap">
         <table class="tbl">
           <thead>
             <tr>
@@ -1836,46 +2115,114 @@ function renderSessionTab() {
 }
 
 function renderCategoryDonut(cats, totalCalls) {
+  const dict = t();
   if (!cats.length || totalCalls <= 0) {
-    return `<div class="empty-note">${esc(t().noToolCallsShort)}</div>`;
+    return `<div class="empty-note">${esc(dict.noToolCallsShort)}</div>`;
   }
   const r = 42;
   const circ = 2 * Math.PI * r;
+  const gap = cats.length > 1 ? 2.4 : 0;
   let offset = 0;
+
+  const activeCat = state.filterToolCategory && cats.some((c) => c.category === state.filterToolCategory)
+    ? state.filterToolCategory
+    : null;
+  const activeItem = activeCat ? cats.find((c) => c.category === activeCat) : null;
+
   const arcs = cats
-    .map((c) => {
-      const len = (c.calls / totalCalls) * circ;
-      const seg = `<circle cx="56" cy="56" r="${r}" fill="none" stroke="${catColorVar(c.category)}" stroke-width="14"
+    .map((c, idx) => {
+      const rawLen = (c.calls / totalCalls) * circ;
+      const len = Math.max(2, rawLen - gap);
+      const segOffset = -offset;
+      offset += rawLen;
+      const isSelected = activeCat === c.category;
+      return `<circle
+        class="donut-arc ${isSelected ? 'is-selected' : ''}"
+        cx="58" cy="58" r="${r}" fill="none"
+        stroke="${catColorVar(c.category)}"
+        stroke-width="13"
+        stroke-linecap="butt"
         stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
-        stroke-dashoffset="${(-offset).toFixed(2)}"
-        transform="rotate(-90 56 56)"
-        data-tip="${esc(`${c.category}: ${c.calls} (${c.sharePct}%)`)}"/>`;
-      offset += len;
-      return seg;
+        stroke-dashoffset="${segOffset.toFixed(2)}"
+        style="--arc-delay:${idx * 55}ms;--arc-target:${segOffset.toFixed(2)};--arc-start:${(segOffset + circ * 0.25).toFixed(2)}"
+        data-donut-cat="${esc(c.category)}"
+        data-donut-calls="${c.calls}"
+        data-donut-pct="${c.sharePct}"
+        data-donut-color="${catColorVar(c.category)}"
+        data-tip="${esc(`${c.category}: ${c.calls} (${c.sharePct}%)`)}"
+      />`;
     })
     .join('');
 
   const legend = cats
     .map(
       (c) => `
-      <div class="donut-leg-row">
-        <span><i class="dot ${catClass(c.category)}"></i><strong>${esc(c.category)}</strong></span>
+      <div class="donut-leg-row ${activeCat === c.category ? 'is-selected' : ''}"
+        data-donut-cat="${esc(c.category)}"
+        data-donut-calls="${c.calls}"
+        data-donut-pct="${c.sharePct}"
+        data-donut-color="${catColorVar(c.category)}">
+        <span class="donut-leg-left"><i class="dot ${catClass(c.category)}"></i><strong>${esc(c.category)}</strong></span>
         <span class="mono muted">${c.calls} (${c.sharePct}%)</span>
       </div>`
     )
     .join('');
 
+  const centerVal = activeItem ? String(activeItem.calls) : String(totalCalls);
+  const centerSub = activeItem ? `${activeItem.category} · ${activeItem.sharePct}%` : dict.donutCallsLabel;
+  const centerColor = activeItem ? catColorVar(activeItem.category) : 'var(--c-text)';
+
   return `
-    <div class="donut-box">
-      <svg viewBox="0 0 112 112" width="124" height="124" class="donut-svg">
-        <circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--c-track)" stroke-width="14"/>
-        ${arcs}
-        <text x="56" y="54" text-anchor="middle" font-size="16" font-weight="750" fill="var(--c-text)" class="mono">${totalCalls}</text>
-        <text x="56" y="68" text-anchor="middle" font-size="9.5" fill="var(--c-muted)">CALLS</text>
-      </svg>
+    <div class="donut-box ${activeCat ? 'has-selection' : ''}" id="cat-donut-box"
+      data-total-calls="${totalCalls}"
+      data-total-label="${esc(dict.donutCallsLabel)}"
+      data-selected-cat="${esc(activeCat || '')}"
+      data-selected-calls="${activeItem ? activeItem.calls : totalCalls}"
+      data-selected-pct="${activeItem ? activeItem.sharePct : ''}"
+      data-selected-color="${esc(centerColor)}">
+      <div class="donut-ring-wrap">
+        <svg viewBox="0 0 116 116" width="136" height="136" class="donut-svg">
+          <circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--c-track)" stroke-width="13"/>
+          <g transform="rotate(-90 58 58)">${arcs}</g>
+        </svg>
+        <div class="donut-center" id="donut-center">
+          <div class="donut-center-val mono" id="donut-center-val" style="color:${centerColor}">${esc(centerVal)}</div>
+          <div class="donut-center-sub" id="donut-center-sub">${esc(centerSub)}</div>
+        </div>
+      </div>
       <div class="donut-legend">${legend}</div>
     </div>
   `;
+}
+
+function updateDonutInteractiveState(hoverCat) {
+  const box = document.getElementById('cat-donut-box');
+  if (!box) return;
+  const valEl = document.getElementById('donut-center-val');
+  const subEl = document.getElementById('donut-center-sub');
+  const selectedCat = box.dataset.selectedCat || '';
+  const focusCat = hoverCat || selectedCat;
+
+  box.classList.toggle('is-hovering', Boolean(hoverCat));
+  box.querySelectorAll('[data-donut-cat]').forEach((el) => {
+    const match = Boolean(focusCat) && el.dataset.donutCat === focusCat;
+    el.classList.toggle('is-active', match);
+  });
+
+  if (focusCat) {
+    const src = box.querySelector(`.donut-arc[data-donut-cat="${CSS.escape(focusCat)}"]`);
+    if (src && valEl && subEl) {
+      valEl.textContent = src.dataset.donutCalls || '';
+      valEl.style.color = src.dataset.donutColor || 'var(--c-text)';
+      subEl.textContent = `${focusCat} · ${src.dataset.donutPct}%`;
+      return;
+    }
+  }
+  if (valEl && subEl) {
+    valEl.textContent = box.dataset.totalCalls || '0';
+    valEl.style.color = 'var(--c-text)';
+    subEl.textContent = box.dataset.totalLabel || 'CALLS';
+  }
 }
 
 function renderToolsTab() {
@@ -1902,8 +2249,13 @@ function renderToolsTab() {
     }))
     .sort((a, b) => b.calls - a.calls);
 
-  const maxCalls = Math.max(1, ...tools.map((x) => x.calls || 0));
-  const toolBars = tools
+  const activeToolCat = state.filterToolCategory && cats.some((c) => c.category === state.filterToolCategory)
+    ? state.filterToolCategory
+    : null;
+  const visibleTools = activeToolCat ? tools.filter((x) => x.category === activeToolCat) : tools;
+
+  const maxCalls = Math.max(1, ...visibleTools.map((x) => x.calls || 0));
+  const toolBars = visibleTools
     .map((x, idx) => {
       const pct = ((x.calls / maxCalls) * 100).toFixed(1);
       const tip = `${x.name} [${x.category}] · ${x.calls} (${x.sharePct}%)${x.sessions ? ` · ${x.sessions} ${dict.sessionsUnit}` : ''}`;
@@ -1962,16 +2314,23 @@ function renderToolsTab() {
 
     <div class="split-2col-tools">
       <div class="card stagger" style="--d:165ms">
-        <div class="section-head"><h3>${esc(dict.catSplitTitle)}</h3></div>
+        <div class="section-head">
+          <h3>${esc(dict.catSplitTitle)}</h3>
+          <span class="muted">${esc(dict.catSplitHint)}</span>
+        </div>
         ${renderCategoryDonut(cats, totalCalls)}
       </div>
 
       <div class="card stagger" style="--d:190ms">
         <div class="section-head">
           <h3>${esc(dict.toolFreqTitle)}</h3>
-          <span class="muted">${esc(dict.hoverBarHint)}</span>
+          ${
+            activeToolCat
+              ? `<button type="button" class="mini-clear-btn" data-clear-tool-cat="1">${esc(dict.clearFilter)}: ${esc(activeToolCat)} ×</button>`
+              : `<span class="muted">${esc(dict.hoverBarHint)}</span>`
+          }
         </div>
-        <div class="tool-list">
+        <div class="tool-list scroll-bounded">
           ${toolBars || `<div class="empty-note">${esc(dict.noTools)}</div>`}
         </div>
       </div>
@@ -2154,10 +2513,36 @@ document.addEventListener('click', (e) => {
   if (state.exportPopoverOpen && !e.target.closest('#export-wrap')) {
     toggleExportPopover(false);
   }
+  if (state.modelPopoverOpen && !e.target.closest('#model-picker-wrap')) {
+    toggleModelPopover(false);
+  }
   const target = e.target.closest(
-    '[data-tab], [data-window], [data-lang], [data-action], [data-jump-session], [data-tool-scope], [data-filter-model], [data-clear-model], [data-preset-dir], [data-quota-mode]'
+    '[data-tab], [data-window], [data-lang], [data-action], [data-jump-session], [data-tool-scope], [data-filter-model], [data-clear-model], [data-preset-dir], [data-quota-mode], [data-model-pop-tab], [data-donut-cat], [data-clear-tool-cat]'
   );
   if (!target) return;
+
+  if (target.dataset.donutCat) {
+    const cat = target.dataset.donutCat;
+    state.filterToolCategory = state.filterToolCategory === cat ? null : cat;
+    renderView('soft');
+    return;
+  }
+
+  if (target.dataset.clearToolCat) {
+    state.filterToolCategory = null;
+    renderView('soft');
+    return;
+  }
+
+  if (target.dataset.modelPopTab) {
+    const nextTab = target.dataset.modelPopTab;
+    if (nextTab !== state.modelPopoverTab) {
+      state.modelPopoverTab = nextTab;
+      state.modelPopoverQuery = '';
+      renderModelPopover();
+    }
+    return;
+  }
 
   if (target.dataset.quotaMode) {
     setQuotaMode(target.dataset.quotaMode);
@@ -2192,6 +2577,7 @@ document.addEventListener('click', (e) => {
   if (target.dataset.tab) {
     const nextTab = target.dataset.tab;
     if (nextTab !== state.activeTab) {
+      state.modelPopoverOpen = false;
       state.activeTab = nextTab;
       renderView('tab');
       if (nextTab === 'quota') {
@@ -2233,13 +2619,14 @@ document.addEventListener('click', (e) => {
 
   if (target.dataset.filterModel) {
     const m = target.dataset.filterModel;
-    state.filterModel = state.filterModel === m ? null : m;
+    if (state.filterModels.has(m)) state.filterModels.delete(m);
+    else state.filterModels.add(m);
     applyModelFilterInPlace();
     return;
   }
 
   if (target.dataset.clearModel) {
-    state.filterModel = null;
+    state.filterModels.clear();
     applyModelFilterInPlace();
     return;
   }
@@ -2259,7 +2646,15 @@ document.addEventListener('click', (e) => {
   else if (act === 'export-md') exportReport('markdown');
   else if (act === 'export-csv') exportReport('csv');
   else if (act === 'toggle-export-dir') toggleExportPopover();
-  else if (act === 'save-export-dir') {
+  else if (act === 'toggle-model-popover') toggleModelPopover();
+  else if (act === 'sync-models') syncModelCatalogFromServer();
+  else if (act === 'model-select-all') {
+    for (const m of getAllLocalModels()) state.filterModels.add(m.model);
+    applyModelFilterInPlace();
+  } else if (act === 'model-clear-all') {
+    state.filterModels.clear();
+    applyModelFilterInPlace();
+  } else if (act === 'save-export-dir') {
     const inp = document.getElementById('export-dir-input');
     saveExportDir(inp ? inp.value : '');
   } else if (act === 'reset-export-dir') {
@@ -2267,11 +2662,26 @@ document.addEventListener('click', (e) => {
   }
 });
 
+document.addEventListener('pointerover', (e) => {
+  const el = e.target.closest?.('[data-donut-cat]');
+  if (!el) return;
+  updateDonutInteractiveState(el.dataset.donutCat);
+});
+
+document.addEventListener('pointerout', (e) => {
+  const el = e.target.closest?.('[data-donut-cat]');
+  if (!el) return;
+  const next = e.relatedTarget?.closest?.('[data-donut-cat]');
+  if (!next) updateDonutInteractiveState(null);
+});
+
 document.addEventListener('keydown', (e) => {
-  if (!state.exportPopoverOpen) return;
   if (e.key === 'Escape') {
-    toggleExportPopover(false);
-  } else if (e.key === 'Enter' && e.target && e.target.id === 'export-dir-input') {
+    if (state.exportPopoverOpen) toggleExportPopover(false);
+    if (state.modelPopoverOpen) toggleModelPopover(false);
+    return;
+  }
+  if (state.exportPopoverOpen && e.key === 'Enter' && e.target && e.target.id === 'export-dir-input') {
     e.preventDefault();
     saveExportDir(e.target.value);
   }
@@ -2282,6 +2692,15 @@ document.addEventListener('input', (e) => {
     state.sessionQuery = e.target.value || '';
     const tbody = document.getElementById('sessions-tbody');
     if (tbody) tbody.innerHTML = buildFilteredSessionRowsHtml();
+  } else if (e.target && e.target.id === 'model-pop-search') {
+    state.modelPopoverQuery = e.target.value || '';
+    const pos = e.target.selectionStart;
+    renderModelPopover();
+    const nextInp = document.getElementById('model-pop-search');
+    if (nextInp) {
+      nextInp.focus();
+      if (typeof pos === 'number') nextInp.setSelectionRange(pos, pos);
+    }
   }
 });
 
@@ -2292,6 +2711,11 @@ document.addEventListener('change', (e) => {
     state.hideSubagents = Boolean(e.target.checked);
     const tbody = document.getElementById('sessions-tbody');
     if (tbody) tbody.innerHTML = buildFilteredSessionRowsHtml();
+  } else if (e.target && e.target.dataset?.toggleModelChk) {
+    const m = e.target.dataset.toggleModelChk;
+    if (e.target.checked) state.filterModels.add(m);
+    else state.filterModels.delete(m);
+    applyModelFilterInPlace();
   }
 });
 
