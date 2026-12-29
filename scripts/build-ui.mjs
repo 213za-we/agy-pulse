@@ -407,7 +407,9 @@ html, body {
 .card-models-panel { overflow: visible; position: relative; z-index: 12; }
 .card-models-panel:has(.model-popover.open) { z-index: 40; }
 .model-head-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.btn-xs { height: 24px; padding: 0 8px; font-size: 11px; border-radius: 7px; gap: 4px; }
+.btn-xs { height: 24px; padding: 0 8px; font-size: 11px; border-radius: 7px; gap: 4px; white-space: nowrap; }
+#btn-sync-models { min-width: 96px; }
+#btn-pop-sync-models { min-width: 78px; }
 .btn-xs.active { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-soft); }
 .section-title-group { display: inline-flex; align-items: center; gap: 7px; }
 .model-picker-wrap { position: relative; display: inline-flex; }

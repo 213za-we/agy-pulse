@@ -1459,6 +1459,8 @@ async function syncModelCatalogFromServer() {
   syncIndicators(true);
   const btn = document.getElementById('btn-sync-models');
   if (btn) {
+    const lockedW = btn.getBoundingClientRect().width;
+    if (lockedW > 0) btn.style.width = `${Math.ceil(lockedW)}px`;
     btn.disabled = true;
     btn.classList.add('spinning');
     const lbl = btn.querySelector('.sync-btn-lbl');
@@ -1466,6 +1468,8 @@ async function syncModelCatalogFromServer() {
   }
   const popBtn = document.getElementById('btn-pop-sync-models');
   if (popBtn) {
+    const lockedPopW = popBtn.getBoundingClientRect().width;
+    if (lockedPopW > 0) popBtn.style.width = `${Math.ceil(lockedPopW)}px`;
     popBtn.disabled = true;
     popBtn.classList.add('spinning');
   }
