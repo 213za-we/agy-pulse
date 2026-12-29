@@ -11,53 +11,21 @@ import { DatabaseSync } from 'node:sqlite';
 const AG_DIR = process.env.AGY_PULSE_AG_DIR || path.join(os.homedir(), '.gemini', 'antigravity');
 const PLUGIN_DATA_DIR = process.env.AGY_PULSE_PLUGIN_DATA || '';
 
-// Built-in 2026 verified public API reference rates ($ per 1M tokens) & context ceilings.
-// Native Antigravity Gemini 4 / Helium models use Antigravity's documented 512K context ceiling.
+// Built-in verified public API reference rates ($ per 1M tokens) strictly for models
+// listed in official Antigravity docs (https://antigravity.google/docs/models.md).
+// Native Antigravity Gemini models use Antigravity's documented 512K context ceiling.
 const BUILTIN_MODEL_CATALOG = [
-  // Google Gemini 4 / Antigravity Native
-  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', provider: 'Google', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 512_000, aliases: ['gemini-4-carbon', 'carbon'] },
-  { id: 'gemini-4-argon', label: 'Gemini 4 Argon', provider: 'Google', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 512_000, aliases: ['gemini-4-argon', 'argon'] },
-  { id: 'gemini-4-neon', label: 'Gemini 4 Neon', provider: 'Google', input: 3.00, cacheRead: 0.15, output: 15.00, contextWindow: 512_000, aliases: ['gemini-4-neon', 'neon'] },
+  { id: 'gemini-4-neon', label: 'Gemini Neon', provider: 'Google', input: 3.00, cacheRead: 0.15, output: 15.00, contextWindow: 512_000, aliases: ['gemini-4-neon', 'neon'] },
+  { id: 'gemini-4-carbon', label: 'Gemini Carbon', provider: 'Google', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 512_000, aliases: ['gemini-4-carbon', 'carbon'] },
   { id: 'gemini-helium', label: 'Gemini Helium', provider: 'Google', input: 1.50, cacheRead: 0.075, output: 7.50, contextWindow: 512_000, aliases: ['gemini-helium', 'gemini-4-helium', 'helium'] },
-  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google', input: 1.50, cacheRead: 0.075, output: 7.50, contextWindow: 512_000, aliases: ['gemini-4-hydrogen', 'hydrogen'] },
-  // Google Gemini 3.x & 2.5
+  { id: 'gemini-4-hydrogen', label: 'Gemini Hydrogen', provider: 'Google', input: 1.50, cacheRead: 0.075, output: 7.50, contextWindow: 512_000, aliases: ['gemini-4-hydrogen', 'hydrogen'] },
+  { id: 'gemini-4-argon', label: 'Gemini Argon', provider: 'Google', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 512_000, aliases: ['gemini-4-argon', 'argon'] },
   { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'Google', input: 0.825, cacheRead: 0.0825, output: 4.125, contextWindow: 512_000, aliases: ['gemini-3.8-flash', 'gemini-3-8-flash'] },
   { id: 'gemini-3.7-flash', label: 'Gemini 3.7 Flash', provider: 'Google', input: 0.75, cacheRead: 0.075, output: 3.75, contextWindow: 512_000, aliases: ['gemini-3.7-flash', 'gemini-3-7-flash'] },
   { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', provider: 'Google', input: 0.75, cacheRead: 0.075, output: 3.75, contextWindow: 512_000, aliases: ['gemini-3.6-flash', 'gemini-3-6-flash'] },
-  { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash', provider: 'Google', input: 1.50, cacheRead: 0.15, output: 9.00, contextWindow: 512_000, aliases: ['gemini-3.5-flash', 'gemini-3-5-flash'] },
-  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', provider: 'Google', input: 0.30, cacheRead: 0.03, output: 2.50, contextWindow: 512_000, aliases: ['gemini-3.5-flash-lite', 'gemini-3-5-flash-lite'] },
   { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro', provider: 'Google', input: 2.00, cacheRead: 0.20, output: 12.00, contextWindow: 512_000, aliases: ['gemini-3.1-pro', 'gemini-3-1-pro', 'gemini-3.1-pro-preview'] },
-  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite', provider: 'Google', input: 0.25, cacheRead: 0.025, output: 1.50, contextWindow: 512_000, aliases: ['gemini-3.1-flash-lite', 'gemini-3-1-flash-lite'] },
-  { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', provider: 'Google', input: 1.25, cacheRead: 0.125, output: 10.00, contextWindow: 512_000, aliases: ['gemini-2.5-pro'] },
-  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', provider: 'Google', input: 0.30, cacheRead: 0.03, output: 2.50, contextWindow: 512_000, aliases: ['gemini-2.5-flash'] },
-  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite', provider: 'Google', input: 0.10, cacheRead: 0.01, output: 0.40, contextWindow: 512_000, aliases: ['gemini-2.5-flash-lite'] },
-  // Anthropic Claude
-  { id: 'claude-opus-5.6', label: 'Claude Opus 5.6', provider: 'Anthropic', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 200_000, aliases: ['claude-opus-5.6', 'claude-opus-5-6'] },
-  { id: 'claude-sonnet-5.6', label: 'Claude Sonnet 5.6', provider: 'Anthropic', input: 2.00, cacheRead: 0.10, output: 10.00, contextWindow: 200_000, aliases: ['claude-sonnet-5.6', 'claude-sonnet-5-6'] },
-  { id: 'claude-opus-5.5', label: 'Claude Opus 5.5', provider: 'Anthropic', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 200_000, aliases: ['claude-opus-5.5', 'claude-opus-5-5'] },
   { id: 'claude-sonnet-5.5', label: 'Claude Sonnet 5.5', provider: 'Anthropic', input: 2.00, cacheRead: 0.10, output: 10.00, contextWindow: 200_000, aliases: ['claude-sonnet-5.5', 'claude-sonnet-5-5'] },
-  { id: 'claude-haiku-5.5', label: 'Claude Haiku 5.5', provider: 'Anthropic', input: 0.10, cacheRead: 0.01, output: 0.50, contextWindow: 200_000, aliases: ['claude-haiku-5.5', 'claude-haiku-5-5'] },
-  { id: 'claude-opus-5', label: 'Claude Opus 5', provider: 'Anthropic', input: 5.00, cacheRead: 0.50, output: 25.00, contextWindow: 200_000, aliases: ['claude-opus-5'] },
-  { id: 'claude-sonnet-5', label: 'Claude Sonnet 5', provider: 'Anthropic', input: 2.00, cacheRead: 0.20, output: 10.00, contextWindow: 200_000, aliases: ['claude-sonnet-5'] },
-  { id: 'claude-opus-4.8', label: 'Claude Opus 4.8 / 4.7', provider: 'Anthropic', input: 5.00, cacheRead: 0.50, output: 25.00, contextWindow: 200_000, aliases: ['claude-opus-4.8', 'claude-opus-4-8', 'claude-opus-4.7', 'claude-opus-4-7'] },
-  { id: 'claude-opus-4.6', label: 'Claude Opus 4.6 / 4.5', provider: 'Anthropic', input: 5.00, cacheRead: 0.50, output: 25.00, contextWindow: 200_000, aliases: ['claude-opus-4.6', 'claude-opus-4-6', 'claude-opus-4.5', 'claude-opus-4-5'] },
-  { id: 'claude-sonnet-4.6', label: 'Claude Sonnet 4.6 / 4.5', provider: 'Anthropic', input: 3.00, cacheRead: 0.30, output: 15.00, contextWindow: 200_000, aliases: ['claude-sonnet-4.6', 'claude-sonnet-4-6', 'claude-sonnet-4.5', 'claude-sonnet-4-5'] },
-  { id: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', provider: 'Anthropic', input: 1.00, cacheRead: 0.10, output: 5.00, contextWindow: 200_000, aliases: ['claude-haiku-4.5', 'claude-haiku-4-5'] },
-  { id: 'claude-opus-4.1', label: 'Claude Opus 4.1', provider: 'Anthropic', input: 15.00, cacheRead: 1.50, output: 75.00, contextWindow: 200_000, aliases: ['claude-opus-4.1', 'claude-opus-4-1', 'claude-opus-4'] },
-  // OpenAI GPT & o-series
-  { id: 'gpt-5.6-sol', label: 'GPT-5.6 Sol', provider: 'OpenAI', input: 5.00, cacheRead: 0.50, output: 30.00, contextWindow: 400_000, aliases: ['gpt-5.6-sol', 'gpt-5.6-sol-pro'] },
-  { id: 'gpt-5.6-terra', label: 'GPT-5.6 Terra', provider: 'OpenAI', input: 2.00, cacheRead: 0.20, output: 12.00, contextWindow: 400_000, aliases: ['gpt-5.6-terra', 'gpt-5.6-terra-pro'] },
-  { id: 'gpt-5.6-luna', label: 'GPT-5.6 Luna', provider: 'OpenAI', input: 0.20, cacheRead: 0.02, output: 1.20, contextWindow: 400_000, aliases: ['gpt-5.6-luna', 'gpt-5.6-luna-pro'] },
-  { id: 'gpt-5.5', label: 'GPT-5.5', provider: 'OpenAI', input: 5.00, cacheRead: 0.50, output: 30.00, contextWindow: 400_000, aliases: ['gpt-5.5'] },
-  { id: 'gpt-5.4', label: 'GPT-5.4', provider: 'OpenAI', input: 2.50, cacheRead: 0.25, output: 15.00, contextWindow: 400_000, aliases: ['gpt-5.4'] },
-  { id: 'gpt-5.4-mini', label: 'GPT-5.4 Mini', provider: 'OpenAI', input: 0.75, cacheRead: 0.075, output: 4.50, contextWindow: 400_000, aliases: ['gpt-5.4-mini'] },
-  { id: 'gpt-5.4-nano', label: 'GPT-5.4 Nano', provider: 'OpenAI', input: 0.20, cacheRead: 0.02, output: 1.25, contextWindow: 400_000, aliases: ['gpt-5.4-nano'] },
-  { id: 'gpt-5.2', label: 'GPT-5.2 / 5.3 Codex', provider: 'OpenAI', input: 1.75, cacheRead: 0.175, output: 14.00, contextWindow: 400_000, aliases: ['gpt-5.2', 'gpt-5.2-codex', 'gpt-5.3-codex'] },
-  { id: 'gpt-5', label: 'GPT-5 / 5.1', provider: 'OpenAI', input: 1.25, cacheRead: 0.125, output: 10.00, contextWindow: 400_000, aliases: ['gpt-5', 'gpt-5.1', 'gpt-5.1-codex'] },
-  { id: 'gpt-5-mini', label: 'GPT-5 Mini', provider: 'OpenAI', input: 0.25, cacheRead: 0.03, output: 2.00, contextWindow: 400_000, aliases: ['gpt-5-mini', 'gpt-5.1-codex-mini'] },
-  { id: 'gpt-4.1', label: 'GPT-4.1', provider: 'OpenAI', input: 2.00, cacheRead: 0.50, output: 8.00, contextWindow: 1_000_000, aliases: ['gpt-4.1'] },
-  { id: 'o3', label: 'OpenAI o3', provider: 'OpenAI', input: 2.00, cacheRead: 0.50, output: 8.00, contextWindow: 200_000, aliases: ['o3'] },
-  { id: 'o4-mini', label: 'OpenAI o4-mini', provider: 'OpenAI', input: 1.10, cacheRead: 0.275, output: 4.40, contextWindow: 200_000, aliases: ['o4-mini'] },
+  { id: 'claude-opus-5.5', label: 'Claude Opus 5.5', provider: 'Anthropic', input: 4.00, cacheRead: 0.20, output: 20.00, contextWindow: 200_000, aliases: ['claude-opus-5.5', 'claude-opus-5-5'] },
 ];
 
 // Pattern fallbacks when an unseen model variant does not match exact/normalized IDs.
@@ -154,7 +122,7 @@ function buildCatalogLookup() {
       contextWindow: isAntigravityNativeGemini(norm)
         ? 512_000
         : Number(item.contextWindow || prev?.contextWindow || 200_000),
-      source: 'live',
+      source: item.source || 'live',
       inAntigravityDocs: Boolean(item.inAntigravityDocs),
     };
     if (Number.isFinite(merged.input) && Number.isFinite(merged.output)) {
@@ -177,35 +145,25 @@ export function getModelCatalogSnapshot() {
   const synced = loadSyncedCatalogFromDisk();
   const lookup = buildCatalogLookup();
   const uniqueMap = new Map();
-  // Keep built-in canonical order first, then append newly discovered live models
-  for (const b of BUILTIN_MODEL_CATALOG) {
-    const resolved = lookup.get(b.id) || { ...b, source: 'builtin' };
-    uniqueMap.set(b.id, {
-      id: b.id,
-      label: resolved.label || b.label,
-      provider: resolved.provider || b.provider,
+  // When synced catalog has Antigravity-scoped entries, follow its exact order;
+  // otherwise fall back to the built-in official Antigravity reasoning model list.
+  const baseItems = Array.isArray(synced.entries) && synced.entries.length > 0
+    ? synced.entries
+    : BUILTIN_MODEL_CATALOG;
+
+  for (const item of baseItems) {
+    const norm = normalizeModelId(item.id);
+    if (!norm || uniqueMap.has(norm)) continue;
+    const resolved = lookup.get(norm) || item;
+    uniqueMap.set(norm, {
+      id: norm,
+      label: resolved.label || item.label || norm,
+      provider: resolved.provider || item.provider || 'Other',
       input: resolved.input,
       cacheRead: resolved.cacheRead,
       output: resolved.output,
       contextWindow: resolved.contextWindow,
       source: resolved.source || 'builtin',
-      inAntigravityDocs: Boolean(resolved.inAntigravityDocs),
-    });
-  }
-  for (const item of synced.entries || []) {
-    const norm = normalizeModelId(item.id);
-    if (!norm || uniqueMap.has(norm)) continue;
-    const resolved = lookup.get(norm);
-    if (!resolved) continue;
-    uniqueMap.set(norm, {
-      id: norm,
-      label: resolved.label,
-      provider: resolved.provider,
-      input: resolved.input,
-      cacheRead: resolved.cacheRead,
-      output: resolved.output,
-      contextWindow: resolved.contextWindow,
-      source: resolved.source || 'live',
       inAntigravityDocs: Boolean(resolved.inAntigravityDocs),
     });
   }
@@ -243,6 +201,60 @@ export function estimateCostUsd(modelName, inputTokens, cacheReadTokens, outputT
   );
 }
 
+function parseAntigravityReasoningModels(md) {
+  const start = md.indexOf('## Reasoning model');
+  if (start === -1) return [];
+  const nextHeading = md.indexOf('\n## ', start + 18);
+  const section = nextHeading !== -1 ? md.slice(start, nextHeading) : md.slice(start);
+  const lines = section.split('\n');
+  const results = [];
+  const seen = new Set();
+
+  for (const line of lines) {
+    if (!line.trim().startsWith('|')) continue;
+    const cols = line.split('|').map((c) => c.trim()).filter(Boolean);
+    if (cols.length < 2) continue;
+    const cell = cols[0];
+    if (/^model$/i.test(cell) || /^-+$/.test(cell)) continue;
+    if (/orchestrator/i.test(cell)) continue;
+
+    // Extract clean display label (strip markdown images, link syntax, footnotes, parenthetical "(thinking)")
+    let label = cell
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+      .replace(/\\?\*+/g, '')
+      .replace(/\s*\(thinking\)\s*/gi, '')
+      .replace(/[†‡]/g, '')
+      .trim();
+    if (!label) continue;
+
+    // Derive canonical ID from official blog slug when present, otherwise from clean label
+    let canonicalId = '';
+    const slugMatch = cell.match(/\/blog\/([a-z0-9-]+?)-in-google-antigravity/i);
+    if (slugMatch) {
+      canonicalId = slugMatch[1].toLowerCase().replace(/(\d)-(\d)/g, '$1.$2');
+    } else {
+      canonicalId = label
+        .toLowerCase()
+        .replace(/[^a-z0-9.]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+    if (!canonicalId || seen.has(canonicalId)) continue;
+    seen.add(canonicalId);
+
+    const provider = /^gemini/i.test(canonicalId)
+      ? 'Google'
+      : /^claude/i.test(canonicalId)
+      ? 'Anthropic'
+      : /^(gpt|o\d)/i.test(canonicalId)
+      ? 'OpenAI'
+      : 'Other';
+
+    results.push({ id: canonicalId, label, provider });
+  }
+  return results;
+}
+
 export async function syncModelCatalog() {
   const OPENROUTER_URL = 'https://openrouter.ai/api/v1/models';
   const AGY_MODELS_URL = 'https://antigravity.google/docs/models.md';
@@ -250,7 +262,7 @@ export async function syncModelCatalog() {
   const fetchWithTimeout = async (url, timeoutMs = 12_000) => {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(timeoutMs),
-      headers: { Accept: 'application/json, text/plain, */*', 'User-Agent': 'agy-pulse/1.7.0' },
+      headers: { Accept: 'application/json, text/plain, */*', 'User-Agent': 'agy-pulse/1.7.1' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res;
@@ -261,48 +273,47 @@ export async function syncModelCatalog() {
     fetchWithTimeout(AGY_MODELS_URL, 10_000).then((r) => r.text()),
   ]);
 
-  const docsModels = new Set();
+  let docsModels = [];
   let docsOk = false;
   let docsError = null;
   if (docsSettled.status === 'fulfilled' && typeof docsSettled.value === 'string') {
-    docsOk = true;
-    const md = docsSettled.value;
-    const docPatterns = [
-      [/gemini\s+neon|gemini-4-neon/i, 'gemini-4-neon'],
-      [/gemini\s+carbon|gemini-4-carbon/i, 'gemini-4-carbon'],
-      [/gemini\s+helium|gemini-helium/i, 'gemini-helium'],
-      [/gemini\s+hydrogen|gemini-4-hydrogen/i, 'gemini-4-hydrogen'],
-      [/gemini\s+argon|gemini-4-argon/i, 'gemini-4-argon'],
-      [/gemini\s+3\.8\s+flash/i, 'gemini-3.8-flash'],
-      [/gemini\s+3\.7\s+flash/i, 'gemini-3.7-flash'],
-      [/gemini\s+3\.6\s+flash/i, 'gemini-3.6-flash'],
-      [/gemini\s+3\.1\s+pro/i, 'gemini-3.1-pro'],
-      [/claude\s+sonnet\s+5\.5/i, 'claude-sonnet-5.5'],
-      [/claude\s+opus\s+5\.5/i, 'claude-opus-5.5'],
-      [/claude\s+sonnet\s+5\.6/i, 'claude-sonnet-5.6'],
-      [/claude\s+opus\s+5\.6/i, 'claude-opus-5.6'],
-    ];
-    for (const [re, canonical] of docPatterns) {
-      if (re.test(md)) docsModels.add(canonical);
-    }
+    docsModels = parseAntigravityReasoningModels(docsSettled.value);
+    docsOk = docsModels.length > 0;
+    if (!docsOk) docsError = 'No reasoning models parsed from Antigravity docs';
   } else {
     docsError = docsSettled.reason?.message || 'Failed to fetch Antigravity docs';
   }
 
+  // Allowed model universe = strictly official Antigravity docs models (falling back to built-in
+  // Antigravity list if docs fetch fails) + any canonical model IDs already recorded locally.
+  const allowedMap = new Map();
+  const baseList = docsOk
+    ? docsModels
+    : BUILTIN_MODEL_CATALOG.map((b) => ({ id: b.id, label: b.label, provider: b.provider }));
+  for (const item of baseList) {
+    allowedMap.set(item.id, item);
+  }
+  for (const cached of transcriptCache.values()) {
+    for (const sm of cached.session?.sessionModels || []) {
+      const norm = normalizeModelId(sm.model);
+      if (norm && norm !== 'unknown' && !allowedMap.has(norm)) {
+        const provider = /^gemini/i.test(norm) ? 'Google' : /^claude/i.test(norm) ? 'Anthropic' : /^(gpt|o\d)/i.test(norm) ? 'OpenAI' : 'Other';
+        allowedMap.set(norm, { id: norm, label: norm, provider });
+      }
+    }
+  }
+
   let orOk = false;
   let orError = null;
-  const entries = [];
-  const seenIds = new Set();
+  const orPriceById = new Map();
 
   if (orSettled.status === 'fulfilled' && Array.isArray(orSettled.value?.data)) {
     orOk = true;
-    const providerMap = { google: 'Google', anthropic: 'Anthropic', openai: 'OpenAI' };
-    const relevantRe = /^(google\/gemini-(4|helium|3\.|2\.5)|anthropic\/claude-(opus|sonnet|haiku)-(5|4)|openai\/(gpt-5|gpt-4\.1|o3|o4))/i;
-    const skipRe = /(:batch|:free|:extended|image|audio|realtime|tts|whisper|embedding|moderation|preview-customtools|-chat$|-cyber$)/i;
+    const skipRe = /(:batch|:free|:extended|image|audio|realtime|tts|whisper|embedding|moderation|preview-customtools|-chat$)/i;
 
     for (const m of orSettled.value.data) {
       const fullId = String(m?.id || '');
-      if (!relevantRe.test(fullId) || skipRe.test(fullId)) continue;
+      if (skipRe.test(fullId)) continue;
       const p = m.pricing || {};
       const inRate = Number(p.prompt) * 1_000_000;
       const outRate = Number(p.completion) * 1_000_000;
@@ -311,28 +322,16 @@ export async function syncModelCatalog() {
         ? Number(p.input_cache_read) * 1_000_000
         : NaN;
       const cacheRate = Number.isFinite(cacheRaw) && cacheRaw >= 0 ? cacheRaw : Number((inRate * 0.1).toFixed(4));
-      const [provPrefix] = fullId.split('/');
       let normId = normalizeModelId(fullId);
       if (normId === 'gemini-3.1-pro-preview') normId = 'gemini-3.1-pro';
-      if (seenIds.has(normId)) continue;
-      seenIds.add(normId);
-
-      const cleanLabel = String(m.name || normId)
-        .replace(/^(Google|Anthropic|OpenAI):\s*/i, '')
-        .trim();
-
-      entries.push({
-        id: normId,
-        label: cleanLabel,
-        provider: providerMap[provPrefix.toLowerCase()] || 'Other',
-        input: Number(inRate.toFixed(4)),
-        cacheRead: Number(cacheRate.toFixed(4)),
-        output: Number(outRate.toFixed(4)),
-        contextWindow: isAntigravityNativeGemini(normId)
-          ? 512_000
-          : Number(m.context_length || 200_000),
-        inAntigravityDocs: docsModels.has(normId),
-      });
+      if (!orPriceById.has(normId)) {
+        orPriceById.set(normId, {
+          input: Number(inRate.toFixed(4)),
+          cacheRead: Number(cacheRate.toFixed(4)),
+          output: Number(outRate.toFixed(4)),
+          contextWindow: Number(m.context_length || 200_000),
+        });
+      }
     }
   } else {
     orError = orSettled.reason?.message || 'Failed to fetch OpenRouter model catalog';
@@ -351,14 +350,37 @@ export async function syncModelCatalog() {
     };
   }
 
-  const prev = loadSyncedCatalogFromDisk();
+  const builtinById = new Map(BUILTIN_MODEL_CATALOG.map((b) => [b.id, b]));
+  const entries = [];
+  let livePricedCount = 0;
+
+  for (const [normId, meta] of allowedMap.entries()) {
+    const orRate = orPriceById.get(normId) || orPriceById.get(normId.replace(/(\d)-(\d)/g, '$1.$2'));
+    const fallback = builtinById.get(normId) || getModelSpec(normId);
+    const hasLiveRate = Boolean(orRate);
+    if (hasLiveRate) livePricedCount++;
+    entries.push({
+      id: normId,
+      label: meta.label || fallback.label || normId,
+      provider: meta.provider || fallback.provider || 'Other',
+      input: hasLiveRate ? orRate.input : fallback.input,
+      cacheRead: hasLiveRate ? orRate.cacheRead : fallback.cacheRead,
+      output: hasLiveRate ? orRate.output : fallback.output,
+      contextWindow: isAntigravityNativeGemini(normId)
+        ? 512_000
+        : (hasLiveRate ? (fallback.contextWindow || orRate.contextWindow) : (fallback.contextWindow || 200_000)),
+      source: hasLiveRate ? 'live' : 'builtin',
+      inAntigravityDocs: docsModels.some((d) => d.id === normId),
+    });
+  }
+
   const nextCatalog = {
     syncedAt: new Date().toISOString(),
     sources: {
-      openrouter: { ok: orOk, count: entries.length, error: orError },
-      antigravityDocs: { ok: docsOk, count: docsModels.size, models: [...docsModels], error: docsError },
+      openrouter: { ok: orOk, count: livePricedCount, error: orError },
+      antigravityDocs: { ok: docsOk, count: docsModels.length, models: docsModels.map((d) => d.id), error: docsError },
     },
-    entries: orOk && entries.length > 0 ? entries : (prev.entries || []),
+    entries,
   };
 
   syncedCatalog = nextCatalog;
@@ -377,8 +399,9 @@ export async function syncModelCatalog() {
   return {
     ok: true,
     syncedAt: nextCatalog.syncedAt,
-    syncedCount: nextCatalog.entries.length,
-    docsModelCount: docsModels.size,
+    syncedCount: entries.length,
+    livePricedCount,
+    docsModelCount: docsModels.length,
     sources: nextCatalog.sources,
   };
 }

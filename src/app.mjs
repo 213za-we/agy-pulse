@@ -873,7 +873,7 @@ function mountShell() {
   requestAnimationFrame(() => syncIndicators(false));
 }
 
-const app = new App({ name: 'AGY Pulse', version: '1.7.0' }, {});
+const app = new App({ name: 'AGY Pulse', version: '1.7.1' }, {});
 
 function applyPrefsFromServer(prefs) {
   if (!prefs || typeof prefs !== 'object') return;

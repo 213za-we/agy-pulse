@@ -2,6 +2,11 @@
 
 All notable changes to **AGY Pulse** are documented in this file.
 
+## [1.7.1] - 2026-12-29
+
+### Changed
+- Scoped the built-in and live-synced model pricing catalog strictly to official Antigravity reasoning models parsed dynamically from `https://antigravity.google/docs/models.md` (plus any models already recorded in local Antigravity transcripts), removing unrelated third-party models from the catalog list.
+
 ## [1.7.0] - 2026-12-29
 
 ### Added
